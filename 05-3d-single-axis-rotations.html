@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>笔记 04：三维单轴旋转</title>
+  <title>笔记 05：三维单轴旋转</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js"}}</script>
@@ -34,13 +34,14 @@
     .warn { background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .derive { background: var(--card-sub); border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; margin: 14px 0; }
         
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
   </style>
 </head>
 <body>
 <main>
-  <p class="small"><a href="00-progress.html">学习进度</a> · <a href="04-planar-two-link-forward-kinematics.html">笔记 04：二维两连杆</a> · <a href="06-3d-arm-coordinate-frames.html">笔记 04：三维机械臂</a></p>
-  <h1>笔记 04：三维单轴旋转</h1>
-  <div class="card key"><strong>这一页是笔记 04 的前置。</strong>目标不是记住三个矩阵，而是能从二维旋转推出：绕哪根轴转，哪两个分量会变化，以及矩阵中的 <span data-tex="-1"></span> 是怎样由正负方向来的。</div>
+  <p class="small"><a href="00-progress.html">学习进度</a> · <a href="04-planar-two-link-forward-kinematics.html">上一篇：笔记 04（二维两连杆）</a> · <a href="06-3d-arm-coordinate-frames.html">下一篇：笔记 06（三维机械臂） →</a></p>
+  <h1>笔记 05：三维单轴旋转</h1>
+  <div class="card key"><strong>这一页是笔记 06（三维机械臂）的前置。</strong>目标不是记住三个矩阵，而是能从二维旋转推出：绕哪根轴转，哪两个分量会变化，以及矩阵中的 <span data-tex="-1"></span> 是怎样由正负方向来的。</div>
   <h2>先看它在空间里发生什么</h2>
   <p class="small">拖动画面改变视角。灰色三轴固定不动；彩色三轴、紫色向量 <span data-tex="P'"></span> 都是对初始对象施加同一个旋转后的结果。黄色圆盘就是发生二维旋转的平面。</p>
   <div class="lab"><div><div id="rot-view" class="viewport" role="img" aria-label="三维单轴旋转交互图：固定参考坐标系、向量 P 与旋转后向量 P'"></div></div><div class="card"><label>旋转轴<select id="rot-axis"><option value="x">x 轴</option><option value="y">y 轴</option><option value="z">z 轴</option></select></label><label class="control">角度<input id="rot-angle" type="range" min="-180" max="180" value="90"><input id="rot-angle-n" type="number" min="-180" max="180" value="90"></label><p id="rot-readout" class="small"></p></div></div>
@@ -112,7 +113,7 @@
     <li><span data-tex="\sin(\pm90^\circ)=\pm1"></span>，因此 <span data-tex="-1"></span> 常常只是“轴指向负方向”。</li>
     <li>机械臂里的固定 <span data-tex="\pm90^\circ"></span> 是安装方向；关节变量 <span data-tex="q_i"></span> 是你调滑块时改变的角。两者都可能出现在同一个局部变换中。</li>
   </ol>
-  <p class="card"><a href="06-3d-arm-coordinate-frames.html">继续：笔记 07，三维机械臂与局部坐标系 →</a></p>
+  <p class="card"><a href="06-3d-arm-coordinate-frames.html">继续：笔记 06，三维机械臂与局部坐标系 →</a></p>
 </main>
 <script>
 addEventListener('load',()=>{let n=0;const go=()=>window.katex?document.querySelectorAll('[data-tex]').forEach(x=>katex.render(x.dataset.tex,x,{displayMode:x.classList.contains('math-block'),throwOnError:false})):(n++<30&&setTimeout(go,100));go()});

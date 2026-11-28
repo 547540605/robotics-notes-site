@@ -22,19 +22,19 @@
       --success: #10b981;
       --rail: #0f172a;
     }
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.72 system-ui,"Microsoft YaHei",sans-serif}main{max-width:960px;margin:auto;padding:28px 20px 72px}h1,h2{line-height:1.28}h2{margin-top:2.35rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}.card,.q{border:1px solid var(--line);border-radius:11px;padding:16px;margin:14px 0}.intro{background:var(--soft)}.q h3{margin:0 0 .72rem;font-size:1rem}.choice{display:block;margin:.45rem 0}input[type=text],textarea{width:100%;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}textarea{min-height:100px}details{margin-top:12px;background:var(--ans);border-radius:8px;padding:0 13px}summary{cursor:pointer;font-weight:720;padding:8px 0}.answer{padding:0 0 11px}.answer p{margin:.7rem 0}.math{display:block;text-align:center;margin:.8rem 0;overflow:auto}.muted{color:color-mix(in srgb,var(--fg) 62%,var(--bg))}.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-right:5px;font-size:.84rem}.checklist li{margin:.35rem 0}@media(max-width:580px){main{padding:22px 14px}.q,.card{padding:13px}}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.72 system-ui,"Microsoft YaHei",sans-serif}main{max-width:960px;margin:auto;padding:28px 20px 72px}h1,h2{line-height:1.28}h2{margin-top:2.35rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}.card,.q{border:1px solid var(--line);border-radius:11px;padding:16px;margin:14px 0}.intro{background:var(--soft)}.q h3{margin:0 0 .72rem;font-size:1rem}.choice{display:block;margin:.45rem 0}input[type=text],textarea{width:100%;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}textarea{min-height:100px}details{margin-top:12px;background:var(--card-sub);border-radius:8px;padding:0 13px}summary{cursor:pointer;font-weight:720;padding:8px 0}.answer{padding:0 0 11px}.answer p{margin:.7rem 0}.math{display:block;text-align:center;margin:.8rem 0;overflow:auto}.muted{color:color-mix(in srgb,var(--fg) 62%,var(--bg))}.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-right:5px;font-size:.84rem}.checklist li{margin:.35rem 0}@media(max-width:580px){main{padding:22px 14px}.q,.card{padding:13px}}
   
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; margin: 16px 0; }
     .tip { background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--success); padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .warn { background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .derive { background: var(--card-sub); border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; margin: 14px 0; }
-        
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
   </style>
 </head>
 <body><main>
-  <p class="muted"><a href="00-progress.html">学习进度</a> · <a href="14-planar-two-link-jacobian.html">笔记 04：雅可比</a> · <a href="19-time-varying-position-velocity.html">笔记 04：时间与速度</a></p>
-  <h1>雅可比与速度运动学阶段自测</h1>
-  <div class="card intro"><p><strong>范围：笔记 15–20。</strong>这套题不要求你死背一个大公式。核心是能把三件事接起来：</p><span class="math" data-tex="\text{关节速度 }\dot q\quad\xrightarrow{\ J(q)\ }\quad\text{末端速度 }\dot p\quad\xrightarrow{\ \Delta t\ }\quad\text{下一小步姿态 }q_{\mathrm{next}}"></span><p><span class="tag">10 选择</span><span class="tag">10 填空</span><span class="tag">10 判断</span><span class="tag">5 手算</span>先自行作答；每题都可展开答案。手算题请在 iPad 上完整写，再对照推导。</p></div>
+  <p class="muted"><a href="00-progress.html">学习进度</a> · <a href="14-planar-two-link-jacobian.html">笔记 14：雅可比</a> · <a href="19-time-varying-position-velocity.html">上一篇：笔记 19（时间与速度）</a> · <a href="21-spatial-rigid-body-velocity.html">下一篇：笔记 21（空间刚体速度） →</a></p>
+  <h1>笔记 20：雅可比与速度运动学阶段自测</h1>
+  <div class="card intro"><p><strong>范围：笔记 14–19。</strong>这套题不要求你死背一个大公式。核心是能把三件事接起来：</p><span class="math" data-tex="\text{关节速度 }\dot q\quad\xrightarrow{\ J(q)\ }\quad\text{末端速度 }\dot p\quad\xrightarrow{\ \Delta t\ }\quad\text{下一小步姿态 }q_{\mathrm{next}}"></span><p><span class="tag">10 选择</span><span class="tag">10 填空</span><span class="tag">10 判断</span><span class="tag">5 手算</span>先自行作答；每题都可展开答案。手算题请在 iPad 上完整写，再对照推导。</p></div>
   <div id="root"></div>
   <div class="card"><strong>做完后只检查这四点：</strong><ol class="checklist"><li>我能说清 <span data-tex="J"></span> 的行、列分别在数什么。</li><li>我知道奇异不是“某个数字坏了”，而是可用的末端瞬时方向变少了。</li><li>我会按 <span data-tex="\dot q=J^{-1}\dot p_{\mathrm{desired}}"></span> 解一次非奇异的二维例子。</li><li>我能区分有限时间平均速度、瞬时速度与欧拉小步。</li></ol></div>
 </main>

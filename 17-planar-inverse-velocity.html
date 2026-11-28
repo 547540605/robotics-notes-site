@@ -19,19 +19,20 @@
       --danger: #f43f5e;
       --success: #10b981;
       --rail: #0f172a;
+      --bad: rgba(244, 63, 94, 0.14);
     }*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.72 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1500px;margin:auto;padding:28px 22px 72px}h1,h2,h3{line-height:1.28}h2{margin-top:2.4rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}.lead{max-width:940px;color:var(--muted)}.lesson{display:grid;grid-template-columns:minmax(520px,.96fr) minmax(0,1.04fr);gap:28px;align-items:start}.lab{position:sticky;top:18px}.canvas-wrap{background:#20242b;border:1px solid var(--line);border-radius:8px;overflow:hidden}.canvas-wrap canvas{display:block;width:100%;aspect-ratio:1.18;touch-action:none}.legend{display:flex;flex-wrap:wrap;gap:12px;margin:9px 0;color:var(--muted);font-size:.9rem}.legend span{display:flex;align-items:center;gap:6px}.dot{display:inline-block;width:11px;height:11px;border-radius:50%}.card,.derive{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0}.derive{background:var(--soft)}.warn{background:var(--warn)}.bad{background:var(--bad)}.controls{display:grid;gap:10px}.control{display:grid;grid-template-columns:124px minmax(0,1fr) 78px;gap:10px;align-items:center}.control input[type=number]{width:100%;font:inherit;padding:4px 6px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:5px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.actions button{font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;cursor:pointer}.actions button.active{background:#dbeef5;color:#0b1f2c;border-color:#5ca0bc;font-weight:700}.math{display:block;text-align:center;margin:.8rem 0;overflow:auto}.small{font-size:.91rem;color:var(--muted)}.tip{border-left:4px solid #d946ef;padding-left:12px}.steps{margin:0;padding-left:1.45rem}.steps li{margin:.55rem 0}.status{font-weight:700}@media(max-width:920px){main{padding:22px 14px}.lesson{grid-template-columns:1fr}.lab{position:static}.canvas-wrap canvas{aspect-ratio:1.06}}@media(max-width:530px){.control{grid-template-columns:1fr 72px}.control span{grid-column:1/-1}}
   
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; margin: 16px 0; }
     .tip { background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--success); padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .warn { background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .derive { background: var(--card-sub); border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; margin: 14px 0; }
-        
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
   </style>
 </head>
 <body><main>
-  <p class="small"><a href="00-progress.html">学习进度</a> · <a href="16-planar-jacobian-velocity.html">笔记 04：速度雅可比</a> · <a href="15-planar-two-link-singularity.html">笔记 04：奇异位形</a></p>
-  <h1>18. 二维两连杆的逆速度运动学</h1>
-  <p class="lead">笔记 04 是正向：给关节角速度 <span data-tex="\dot q"></span>，得到末端速度 <span data-tex="\dot p"></span>。现在反过来：先指定末端此刻希望具有的速度，再求两个关节此刻必须采用的角速度。</p>
+  <p class="small"><a href="00-progress.html">学习进度</a> · <a href="16-planar-jacobian-velocity.html">上一篇：笔记 16（速度雅可比）</a> · <a href="15-planar-two-link-singularity.html">笔记 15：奇异位形</a> · <a href="18-resolved-rate-motion.html">下一篇：笔记 18（逆速度伺服逼近） →</a></p>
+  <h1>17. 二维两连杆的逆速度运动学</h1>
+  <p class="lead">笔记 16 是正向：给关节角速度 <span data-tex="\dot q"></span>，得到末端速度 <span data-tex="\dot p"></span>。现在反过来：先指定末端此刻希望具有的速度，再求两个关节此刻必须采用的角速度。</p>
   <div class="lesson">
     <aside class="lab" aria-label="二维两连杆逆速度交互图">
       <div class="canvas-wrap"><canvas id="arm-canvas" aria-label="末端期望速度与关节速度求解"></canvas></div>
@@ -41,9 +42,9 @@
     </aside>
     <section>
       <h2>先把箭头方向反过来</h2>
-      <p>笔记 04 的已知量在右边：</p><span class="math" data-tex="\dot p=J(q)\dot q"></span>
+      <p>笔记 16 的已知量在右边：</p><span class="math" data-tex="\dot p=J(q)\dot q"></span>
       <p>这里是已知希望的 <span data-tex="\dot p"></span>，未知关节速度 <span data-tex="\dot q"></span>。如果当前 <span data-tex="J(q)"></span> 可逆，只需在左侧乘它的逆：</p>
-      <div class="derive"><span class="math" data-tex="\dot q=J(q)^{-1}\dot p"></span><p><strong>这不是重新发明一条公式。</strong>就是把笔记 17 的等式两边都乘 <span data-tex="J^{-1}"></span>；因为 <span data-tex="J^{-1}J=I"></span>，右边的 <span data-tex="J"></span> 被消掉，只留下 <span data-tex="\dot q"></span>。</p><span class="math" data-tex="J^{-1}\dot p=J^{-1}J\dot q=I\dot q=\dot q"></span></div>
+      <div class="derive"><span class="math" data-tex="\dot q=J(q)^{-1}\dot p"></span><p><strong>这不是重新发明一条公式。</strong>就是把笔记 16 的等式两边都乘 <span data-tex="J^{-1}"></span>；因为 <span data-tex="J^{-1}J=I"></span>，右边的 <span data-tex="J"></span> 被消掉，只留下 <span data-tex="\dot q"></span>。</p><span class="math" data-tex="J^{-1}\dot p=J^{-1}J\dot q=I\dot q=\dot q"></span></div>
       <p class="tip">注意顺序：矩阵不能随意交换。这里是<strong>左乘</strong> <span data-tex="J^{-1}"></span>，因为原式中 <span data-tex="J"></span> 也在 <span data-tex="\dot q"></span> 的左边。</p>
 
       <h2>二维 2×2 矩阵怎样求逆</h2>

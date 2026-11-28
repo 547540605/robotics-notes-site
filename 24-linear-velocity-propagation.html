@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>25. 空间线速度递推：上一节怎样带动下一节原点</title>
+  <title>24. 空间线速度递推：上一节怎样带动下一节原点</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <style>
     :root {
@@ -25,13 +25,13 @@
     .tip { background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--success); padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .warn { background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .derive { background: var(--card-sub); border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; margin: 14px 0; }
-        
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
   </style>
 </head>
 <body><main>
-  <p class="small"><a href="00-progress.html">学习进度</a> · <a href="23-angular-velocity-propagation.html">笔记 04：三维角速度递推</a> · <a href="ref-rigid-body-rotation-foundations.html">📖 基础专栏：刚体转动与角速度本质</a></p>
-  <h1>25. 三维线速度递推：上一节怎样带动下一节原点走</h1>
-  <p class="lead">笔记 04 解决了“上一节角速度如何传到下一节”。本篇回答机械臂运动控制的核心后果：<strong>上一连杆的原点在平移、杆身在旋转时，下一关节原点究竟拥有多大的绝对线速度？</strong></p>
+  <p class="small"><a href="00-progress.html">学习进度</a> · <a href="23-angular-velocity-propagation.html">上一篇：笔记 23（三维角速度递推）</a> · <a href="25-two-link-velocity-recursion.html">下一篇：笔记 25（两连杆速度递推实算） →</a> · <a href="ref-rigid-body-rotation-foundations.html">📖 基础专栏：刚体转动与角速度本质</a></p>
+  <h1>24. 三维线速度递推：上一节怎样带动下一节原点走</h1>
+  <p class="lead">笔记 23 解决了“上一节角速度如何传到下一节”。本篇回答机械臂运动控制的核心后果：<strong>上一连杆的原点在平移、杆身在旋转时，下一关节原点究竟拥有多大的绝对线速度？</strong></p>
 
   <div class="lesson">
     <!-- 左侧交互实验台 -->

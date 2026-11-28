@@ -28,14 +28,14 @@
     .tip { background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--success); padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .warn { background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .derive { background: var(--card-sub); border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; margin: 14px 0; }
-        
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
   </style>
 </head>
 <body>
 <main>
-  <p class="small"><a href="00-progress.html">学习进度</a> · <a href="14-planar-two-link-jacobian.html">笔记 04：雅可比矩阵</a> · <a href="15-planar-two-link-singularity.html">笔记 04：奇异位形</a></p>
-  <h1>17. 二维两连杆的速度雅可比</h1>
-  <p class="lead">笔记 04 说的是“关节微调一点，末端挪一点”。现在只把这件事除以一小段时间：关节以角速度 <span data-tex="\dot q"></span> 转动时，末端以什么线速度 <span data-tex="\dot p"></span> 移动？同一个雅可比矩阵会再次出现。</p>
+  <p class="small"><a href="00-progress.html">学习进度</a> · <a href="14-planar-two-link-jacobian.html">笔记 14：雅可比矩阵</a> · <a href="15-planar-two-link-singularity.html">上一篇：笔记 15（奇异位形）</a> · <a href="17-planar-inverse-velocity.html">下一篇：笔记 17（逆速度运动学） →</a></p>
+  <h1>16. 二维两连杆的速度雅可比</h1>
+  <p class="lead">笔记 14 说的是“关节微调一点，末端挪一点”。现在只把这件事除以一小段时间：关节以角速度 <span data-tex="\dot q"></span> 转动时，末端以什么线速度 <span data-tex="\dot p"></span> 移动？同一个雅可比矩阵会再次出现。</p>
 
   <div class="lesson">
     <aside class="lab" aria-label="二维两连杆速度雅可比交互图">
@@ -43,7 +43,7 @@
       <div class="canvas-wrap vector-wrap"><canvas id="velocity-canvas" aria-label="两个关节转速造成的末端速度向量相加"></canvas></div>
       <div class="legend"><span><i class="dot" style="background:#f59e0b"></i>当前机械臂</span><span><i class="dot" style="background:#38bdf8"></i><span data-tex="J_1\dot q_1"></span></span><span><i class="dot" style="background:#34d399"></i><span data-tex="J_2\dot q_2"></span></span><span><i class="dot" style="background:#e879f9"></i><span data-tex="\dot p"></span></span></div>
       <div class="card">
-        <p class="small"><strong>先分清两种量：</strong>上面两个“姿态角”决定机械臂现在摆在哪里；下面两个“关节转速”是此刻各关节每秒转多少。它们不再是笔记 15 的 <span data-tex="\Delta q"></span>，而是 <span data-tex="\dot q=\dfrac{dq}{dt}"></span>。</p>
+        <p class="small"><strong>先分清两种量：</strong>上面两个“姿态角”决定机械臂现在摆在哪里；下面两个“关节转速”是此刻各关节每秒转多少。它们不再是笔记 14 的 <span data-tex="\Delta q"></span>，而是 <span data-tex="\dot q=\dfrac{dq}{dt}"></span>。</p>
         <div id="controls" class="controls"></div>
         <div class="actions"><button type="button" data-mode="one">只给关节 1 转速</button><button type="button" data-mode="two">只给关节 2 转速</button><button type="button" data-mode="both" class="active">两个关节都有转速</button><button type="button" id="play">播放 0.6 秒</button><button type="button" id="reset">回到起始瞬间</button></div>
       </div>
@@ -52,16 +52,16 @@
 
     <section>
       <h2>先把“点挪一点”改写成“点每秒挪多少”</h2>
-      <p>笔记 04 的局部关系是：</p>
+      <p>笔记 14 的局部关系是：</p>
       <span class="math" data-tex="\Delta p\approx J(q)\,\Delta q"></span>
       <p>若观察时间很短，记为 <span data-tex="\Delta t"></span>，两边同除以它：</p>
       <span class="math" data-tex="\frac{\Delta p}{\Delta t}\approx J(q)\frac{\Delta q}{\Delta t}"></span>
       <p>让这段时间趋近于 0，左边就是末端<strong>瞬时线速度</strong>，右边就是关节<strong>瞬时角速度</strong>：</p>
-      <div class="derive"><span class="math" data-tex="\dot p=J(q)\dot q"></span><ul class="steps"><li><span data-tex="\dot p=[\dot x,\dot y]^T"></span>：末端此刻的平面速度，单位是长度/秒。</li><li><span data-tex="\dot q=[\dot q_1,\dot q_2]^T"></span>：两个关节此刻的角速度，单位是 rad/s。</li><li><span data-tex="J(q)"></span>：仍是笔记 15 的同一个矩阵；它由<strong>当前姿态</strong> <span data-tex="q"></span> 决定。</li></ul></div>
+      <div class="derive"><span class="math" data-tex="\dot p=J(q)\dot q"></span><ul class="steps"><li><span data-tex="\dot p=[\dot x,\dot y]^T"></span>：末端此刻的平面速度，单位是长度/秒。</li><li><span data-tex="\dot q=[\dot q_1,\dot q_2]^T"></span>：两个关节此刻的角速度，单位是 rad/s。</li><li><span data-tex="J(q)"></span>：仍是笔记 14 的同一个矩阵；它由<strong>当前姿态</strong> <span data-tex="q"></span> 决定。</li></ul></div>
       <p class="tip"><strong>上面的小点不是“时间符号”。</strong><span data-tex="\dot q_1"></span> 的读法是“q 一点”，意思是 <span data-tex="dq_1/dt"></span>；<span data-tex="\dot p"></span> 同理。位置 <span data-tex="p"></span> 与速度 <span data-tex="\dot p"></span> 是不同的量。</p>
 
       <h2>为什么第 1、2 列仍然有用</h2>
-      <p>把笔记 15 的矩阵按列写为 <span data-tex="J=[J_1\ J_2]"></span>，普通矩阵乘法就是：</p>
+      <p>把笔记 14 的矩阵按列写为 <span data-tex="J=[J_1\ J_2]"></span>，普通矩阵乘法就是：</p>
       <span class="math" data-tex="\dot p=\begin{bmatrix}J_1&J_2\end{bmatrix}\begin{bmatrix}\dot q_1 \\ \dot q_2\end{bmatrix}=J_1\dot q_1+J_2\dot q_2"></span>
       <div class="card"><p><strong>蓝色向量</strong> <span data-tex="J_1\dot q_1"></span>：只让关节 1 按当前转速转动时，末端速度的贡献。</p><p><strong>绿色向量</strong> <span data-tex="J_2\dot q_2"></span>：只让关节 2 按当前转速转动时，末端速度的贡献。</p><p><strong>紫色向量</strong> <span data-tex="\dot p"></span>：两段首尾相接后的总速度。左边上图把紫箭头画在末端 E；下图专门把蓝、绿的向量相加拆开。</p></div>
       <p>这和笔记 15 的“位移贡献”看起来一模一样，差别只在于：<span data-tex="\Delta q"></span> 是一次有限的小改动；<span data-tex="\dot q"></span> 是此刻每秒的变化率。因此速度关系不需要 <span data-tex="\approx"></span>，它是当前位置曲线的精确切线关系。</p>

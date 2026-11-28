@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>笔记 04：两连杆空间加速度两级外推——手肘基底传递与 3D 动力学仿真（Craig 原书 §6.2）</title>
+  <title>笔记 29：两连杆空间加速度两级外推——手肘基底传递与 3D 动力学仿真（Craig 原书 §6.2）</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
@@ -46,6 +46,7 @@
     .table-custom { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
     .table-custom th, .table-custom td { border: 1px solid var(--border); padding: 10px 14px; text-align: left; }
     .table-custom th { background: #0f172a; color: var(--accent); font-weight: bold; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
   </style>
   <script>
     (function initKaTeXBootloader() {
@@ -75,7 +76,7 @@
 </head>
 <body>
 <main>
-  <h1>笔记 04：两连杆空间加速度两级外推——手肘基底传递与 3D 动力学仿真（Craig 原书 §6.2）</h1>
+  <h1>笔记 29：两连杆空间加速度两级外推——手肘基底传递与 3D 动力学仿真（Craig 原书 §6.2）</h1>
   <div class="lead">以手肘原点线加速度为初始基底，逐级外推至小臂末端，深入探索串联刚体动力学两级递推传递链条。</div>
 <h2>1. 3D 空间两连杆线加速度两级外推递推仿真台（Craig 原书 §6.2）</h2>
 <div class="card">
@@ -355,19 +356,19 @@
       <div>
         <h3 style="margin:0 0 6px; color:#38bdf8; font-size:1.15rem;">🎯 两连杆 3D 外推通关！下一步：进入小臂质心动力学正交解耦与牛顿力标定！</h3>
         <p style="font-size:0.92rem; color:#cbd5e1; margin:0; line-height:1.65;">
-          在<strong>笔记 04</strong>中，我们将深入小臂质心 $C_2$ 的 2D/3D 正交几何分解（步骤 C & D），并验证牛顿第二定律惯性合力 $\boldsymbol{F}_2 = m_2 \dot{\boldsymbol{v}}_{C2}$！
+          在<strong>笔记 30</strong>中，我们将深入小臂质心 $C_2$ 的 2D/3D 正交几何分解（步骤 C & D），并验证牛顿第二定律惯性合力 $\boldsymbol{F}_2 = m_2 \dot{\boldsymbol{v}}_{C2}$！
         </p>
       </div>
-      <a href="27-recursive-newton-euler-dynamics.html" style="background:#38bdf8; color:#040711; text-decoration:none; font-weight:bold; font-size:0.95rem; padding:10px 22px; border-radius:6px; white-space:nowrap; display:inline-block;">
-        进入笔记 04：小臂质心正交解耦与牛顿力标定 →
+      <a href="30-recursive-newton-euler-dynamics.html" style="background:#38bdf8; color:#040711; text-decoration:none; font-weight:bold; font-size:0.95rem; padding:10px 22px; border-radius:6px; white-space:nowrap; display:inline-block;">
+        进入笔记 30：小臂质心正交解耦与牛顿力标定 →
       </a>
     </div>
   </div>
 
   <div class="back-nav" style="margin-top:30px;">
-    <a href="index.html">← 返回课程主目录</a> | 
-    <a href="27-recursive-newton-euler-dynamics.html">上一篇：29. 单连杆线加速度空间解耦</a> | 
-    <a href="27-recursive-newton-euler-dynamics.html">下一篇：31. 小臂质心正交解耦与牛顿力标定 →</a>
+    <a href="00-progress.html">← 返回学习看板</a> | 
+    <a href="28-recursive-newton-euler-dynamics.html">上一篇：28. 单连杆线加速度空间解耦</a> | 
+    <a href="30-recursive-newton-euler-dynamics.html">下一篇：30. 小臂质心正交解耦与牛顿力标定 →</a>
   </div>
 </main>
 <script>

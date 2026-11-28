@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>笔记 04：小臂质心正交解耦与牛顿力标定——从平面合成到立面空间合力（Craig 原书 §6.2）</title>
+  <title>笔记 30：小臂质心正交解耦与牛顿力标定——从平面合成到立面空间合力（Craig 原书 §6.2）</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
@@ -51,6 +51,7 @@
       color: #cbd5e1; padding: 7px 11px; font: 600 0.86rem/1.2 inherit; cursor: pointer;
     }
     button:hover { border-color: #64748b; color: #fff; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
   </style>
   <script>
     (function initKaTeXBootloader() {
@@ -80,7 +81,7 @@
 </head>
 <body>
 <main>
-  <h1>笔记 04：小臂质心正交解耦与牛顿力标定——从平面合成到立面空间合力（Craig 原书 §6.2）</h1>
+  <h1>笔记 30：小臂质心正交解耦与牛顿力标定——从平面合成到立面空间合力（Craig 原书 §6.2）</h1>
   <div class="lead">在 880px 宽幅 2D/3D 画布中实证两连杆小臂质心 C2 的两级平行四边形正交分解，并严格标定牛顿第二定律净惯性力 F₂ = m₂v̇_C2。</div>
 <h2>1. 小臂质心动力学正交解耦与牛顿力标定台（步骤 C & 步骤 D）</h2>
 <!-- 2D 物理两连杆小臂质心 C2 正交拆解剖面 (步骤 C 俯视 + 步骤 D 侧立面，上下独立大卡片) -->
@@ -320,19 +321,19 @@
       <div>
         <h3 style="margin:0 0 6px; color:#10b981; font-size:1.15rem;">🎯 恭喜通关外推加速度！下一步：进入动力学受力与力矩内推！</h3>
         <p style="font-size:0.92rem; color:#cbd5e1; margin:0; line-height:1.65;">
-          我们已经知道了每一节连杆质心被甩得有多快（加速度）。接下来在<strong>笔记 04</strong>中，我们将应用<strong>牛顿-欧拉方程</strong>将加速度转化为惯性力，并从机械臂末端逐级<strong>内推回基座</strong>，最终解算出各关节电机的驱动力矩！
+          我们已经知道了每一节连杆质心被甩得有多快（加速度）。接下来在<strong>笔记 31（RNEA 总览与 31a–31d）</strong>中，我们将应用<strong>牛顿-欧拉方程</strong>将加速度转化为惯性力，并从机械臂末端逐级<strong>内推回基座</strong>，最终解算出各关节电机的驱动力矩！
         </p>
       </div>
-      <a href="27-recursive-newton-euler-dynamics.html" style="background:#10b981; color:#040711; text-decoration:none; font-weight:bold; font-size:0.95rem; padding:10px 22px; border-radius:6px; white-space:nowrap; display:inline-block;">
-        进入笔记 04：递归 Newton-Euler 动力学算法 →
+      <a href="31-rnea-overview.html" style="background:#10b981; color:#040711; text-decoration:none; font-weight:bold; font-size:0.95rem; padding:10px 22px; border-radius:6px; white-space:nowrap; display:inline-block;">
+        进入笔记 31：递归 Newton-Euler 动力学总览 →
       </a>
     </div>
   </div>
 
   <div class="back-nav" style="margin-top:30px;">
-    <a href="index.html">← 返回课程主目录</a> | 
-    <a href="27-recursive-newton-euler-dynamics.html">上一篇：30. 两连杆空间加速度两级外推</a> | 
-    <a href="27-recursive-newton-euler-dynamics.html">下一篇：32. 递归 Newton-Euler 动力学算法 →</a>
+    <a href="00-progress.html">← 返回学习看板</a> | 
+    <a href="29-recursive-newton-euler-dynamics.html">上一篇：29. 两连杆空间加速度两级外推</a> | 
+    <a href="31-rnea-overview.html">下一篇：31. 递归 Newton-Euler 动力学总览 →</a>
   </div>
 </main><script>
   // =========================================================================

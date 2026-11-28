@@ -35,4 +35,5 @@ iframe{display:block;width:100%;height:470px;border:1px solid var(--line);border
 details{border:1px solid var(--line);border-radius:8px;padding:9px 13px;margin:10px 0;background:var(--panel2)}
 summary{cursor:pointer;font-weight:700}
 code{font-family:ui-monospace,Consolas,monospace}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%}
 @media(max-width:620px){main{padding:18px 14px 60px}.card,.source,.translation,.supplement{padding:14px}.cards.two-up{grid-template-columns:1fr}iframe{height:500px}}

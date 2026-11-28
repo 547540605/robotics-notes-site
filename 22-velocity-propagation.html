@@ -21,18 +21,19 @@
       --danger: #f43f5e;
       --success: #10b981;
       --rail: #0f172a;
+      --pink: #ec4899;
     }*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.72 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1420px;margin:auto;padding:28px 22px 72px}h1,h2{line-height:1.28}h2{margin-top:2.4rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}.lead,.small{color:var(--muted)}.lab{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}.canvas-wrap{background:#20242b;border:1px solid var(--line);border-radius:10px;overflow:hidden}.canvas-wrap canvas{display:block;width:100%;aspect-ratio:1.68;touch-action:none}.card,.derive{border:1px solid var(--line);border-radius:10px;padding:15px 17px;margin:14px 0}.derive{background:var(--soft)}.control{display:grid;grid-template-columns:1fr 66px;gap:7px;align-items:center;margin:12px 0}.control span{grid-column:1/-1;font-weight:700}.control input[type=number]{width:100%;font:inherit;padding:4px 6px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:5px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions button{font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;cursor:pointer}.actions button.active{background:#dbeef5;color:#0b1f2c;border-color:#5ca0bc;font-weight:700}.legend{display:flex;flex-wrap:wrap;gap:12px;margin:9px 0;color:var(--muted);font-size:.9rem}.legend span{display:flex;align-items:center;gap:6px}.dot{width:11px;height:11px;border-radius:50%;display:inline-block}.math{display:block;text-align:center;margin:.85rem 0;overflow:auto}.steps{padding-left:1.45rem}.steps li{margin:.55rem 0}.tip{border-left:4px solid var(--pink);padding-left:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:980px){.lab,.two{grid-template-columns:1fr}main{padding:22px 14px}.canvas-wrap canvas{aspect-ratio:1.18}}
   
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; margin: 16px 0; }
     .tip { background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--success); padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .warn { background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .derive { background: var(--card-sub); border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; margin: 14px 0; }
-        
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
   </style>
 </head>
 <body><main>
-  <p class="small"><a href="00-progress.html">学习进度</a> · <a href="21-spatial-rigid-body-velocity.html">上一节：空间刚体上两点的速度</a></p>
-  <h1>23. 速度递推：一节怎样把运动传给下一节</h1>
+  <p class="small"><a href="00-progress.html">学习进度</a> · <a href="21-spatial-rigid-body-velocity.html">上一篇：笔记 21（空间刚体上两点的速度）</a> · <a href="23-angular-velocity-propagation.html">下一篇：笔记 23（三维角速度递推） →</a></p>
+  <h1>22. 速度递推：一节怎样把运动传给下一节</h1>
   <p class="lead">上一节只研究同一根刚体杆的两点 A、B。这一页把 A 变成第一根连杆的末端、把 B 变成第二根连杆的末端：第 1 个关节转动，为什么后面两根杆都被带动；第 2 个关节转动，为什么只给末端加一份新速度。</p>
 
   <section class="derive"><p><strong>先给结论，但先按按钮看图：</strong>第 1 关节的角速度会带动 A 和 B；第 2 关节的角速度不会移动 A，却会让 B 相对 A 走切线。所谓“速度递推”，就是把前一节已经拥有的速度，传给后一节，再加上后一节自身关节造成的新速度。</p></section>
@@ -62,7 +63,7 @@
     <div class="card">
       <p><strong>肘点 A（只在第 1 根杆末端）：</strong></p>
       <span class="math" data-tex="v_A=\begin{bmatrix}-L_1\sin q_1\\L_1\cos q_1\end{bmatrix}\dot q_1"></span>
-      <p class="small"><strong>来龙去脉回顾（<a href="04-planar-two-link-forward-kinematics.html">05 节</a> 与 <a href="19-time-varying-position-velocity.html">20 节</a>）：</strong></p>
+      <p class="small"><strong>来龙去脉回顾（<a href="04-planar-two-link-forward-kinematics.html">04 节</a> 与 <a href="19-time-varying-position-velocity.html">19 节</a>）：</strong></p>
       <ol class="steps small">
         <li>A 的位置向量为 <span data-tex="p_A=\begin{bmatrix}L_1\cos q_1\\L_1\sin q_1\end{bmatrix}"></span>。</li>
         <li>因为 <span data-tex="q_1=q_1(t)"></span> 随时间变化，由微积分链式法则求导：<span data-tex="\frac{d}{dt}\cos q_1=-\sin q_1\cdot\dot q_1"></span>，<span data-tex="\frac{d}{dt}\sin q_1=\cos q_1\cdot\dot q_1"></span>，立即得到上式。</li>
@@ -72,7 +73,7 @@
     <div class="card">
       <p><strong>末端 B（整根等效向量在转）：</strong></p>
       <span class="math" data-tex="v_B^{(1)}=\begin{bmatrix}-L_1\sin q_1-L_2\sin(q_1+q_2)\\L_1\cos q_1+L_2\cos(q_1+q_2)\end{bmatrix}\dot q_1"></span>
-      <p class="small"><strong>来龙去脉回顾（<a href="14-planar-two-link-jacobian.html">15 节雅可比第 1 列</a>）：</strong></p>
+      <p class="small"><strong>来龙去脉回顾（<a href="14-planar-two-link-jacobian.html">14 节雅可比第 1 列</a>）：</strong></p>
       <ol class="steps small">
         <li>B 的总位置是 <span data-tex="p_B=\begin{bmatrix}L_1\cos q_1+L_2\cos(q_1+q_2)\\L_1\sin q_1+L_2\sin(q_1+q_2)\end{bmatrix}"></span>。</li>
         <li>此时只让关节 1 转（<span data-tex="\dot q_2=0"></span>），对 <span data-tex="q_1"></span> 求导即得该式。</li>
@@ -85,7 +86,7 @@
   <p>把 <span data-tex="\dot q_1=0"></span>。此时第一根杆不转，所以 A 不动；第二根杆绕 A 转，只有 B 得到一份相对 A 的切线速度：</p>
   <span class="math" data-tex="v_B^{(2)}=\begin{bmatrix}-L_2\sin(q_1+q_2)\\L_2\cos(q_1+q_2)\end{bmatrix}\dot q_2"></span>
   <div class="derive">
-    <strong>回顾 <a href="21-spatial-rigid-body-velocity.html">22 节刚体两点速度公式</a> 与 <a href="14-planar-two-link-jacobian.html">15 节雅可比第 2 列</a>：</strong><br>
+    <strong>回顾 <a href="21-spatial-rigid-body-velocity.html">21 节刚体两点速度公式</a> 与 <a href="14-planar-two-link-jacobian.html">14 节雅可比第 2 列</a>：</strong><br>
     取参考点为 A，刚体速度公式为 <span data-tex="v_B=v_A+\omega_2\times r_{B/A}"></span>。<br>
     因为此时第一根杆不动（<span data-tex="v_A=0"></span>），而 <span data-tex="r_{B/A}"></span> 就是第二根杆 <span data-tex="A\to B"></span>，所以 <span data-tex="v_B=\omega_2\times r_{B/A}"></span>。绿色箭头正是这一项（严格垂直于连杆 <span data-tex="A\to B"></span>，大小为 <span data-tex="L_2\dot q_2"></span>）。
   </div>

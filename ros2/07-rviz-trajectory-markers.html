@@ -1,55 +1,467 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ROS 2 工程实战 07：RViz 轨迹 Marker</title><style>:root{--bg:#070b15;--card:#10192b;--line:#293954;--fg:#eef5ff;--muted:#9baec8;--blue:#38bdf8;--green:#34d399;--amber:#fbbf24;--pink:#f472b6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.72 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1050px;margin:auto;padding:28px 20px 72px}h1,h2,h3{line-height:1.28}h1{margin:.25rem 0 .6rem;font-size:clamp(1.65rem,4vw,2.3rem)}h2{margin-top:2.5rem;border-bottom:1px solid var(--line);padding-bottom:.45rem}.crumb,.small{color:var(--muted);font-size:.9rem}.crumb a{color:var(--blue);text-decoration:none}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:17px 18px;margin:15px 0}.guide{border-left:5px solid var(--blue);background:linear-gradient(110deg,#0c2943,#10192b)}.warn{border-left:5px solid var(--amber)}.good{border-left:5px solid var(--green)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.code{overflow:auto;background:#050914;border:1px solid var(--line);border-radius:9px;padding:14px;color:#d8e8ff;font:13px/1.58 ui-monospace,Consolas,monospace;white-space:pre}.table{width:100%;border-collapse:collapse}.table th,.table td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}.table th{color:var(--blue)}.view{background:#060b15;border:1px solid var(--line);border-radius:10px;overflow:hidden}.view svg{display:block;width:100%;height:auto}.end{background:linear-gradient(110deg,#102b27,#10192b);border-color:#216d5d}@media(max-width:700px){main{padding:22px 14px}.grid{grid-template-columns:1fr}.table{font-size:.9rem}}</style></head><body><main>
-<p class="crumb"><a href="00-progress.html">ROS 2 全景看板</a> · <a href="06-cartesian-line-and-time-law.html">ROS2-06：笛卡尔直线</a> · <a href="04-13-engineering-roadmap.md">04–13 路线</a></p><h1>ROS 2 工程实战 07：RViz 轨迹 Marker</h1><p class="small">让“目标设计的路径”和“由关节角 FK 回代得到的实际路径”同时可见。没有这层可视化，机械臂看起来在动，并不证明它走对了。</p>
-<section class="card guide"><h2 style="margin-top:0;border:0;padding:0">工程痛点：一条线至少有三种完全不同的含义</h2><p>蓝色目标线表示任务要求的 <code>P(t)</code>；绿色实际线表示把本帧关节角重新做 FK 得到的位置；粉色点表示当前末端。三者必须在<strong>同一个 frame</strong>下绘制，否则“重合”没有任何意义。</p></section>
-<div class="view"><svg viewBox="0 0 900 370" aria-label="目标轨迹与实际轨迹对照"><rect width="900" height="370" fill="#060b15"/><line x1="80" y1="300" x2="840" y2="300" stroke="#40516d"/><line x1="80" y1="300" x2="80" y2="45" stroke="#40516d"/><path d="M145 260 L700 95" stroke="#38bdf8" stroke-width="7" stroke-dasharray="12 8"/><path d="M145 260 C330 215 505 120 700 95" fill="none" stroke="#34d399" stroke-width="7"/><circle cx="470" cy="166" r="11" fill="#f472b6"/><text x="132" y="286" fill="#fbbf24">A</text><text x="709" y="91" fill="#fbbf24">B</text><text x="370" y="84" fill="#38bdf8">目标轨迹：P(t)</text><text x="495" y="231" fill="#34d399">FK 实际轨迹</text><text x="485" y="160" fill="#f472b6">当前 tool0</text></svg></div>
-<h2>1. Marker 的三个硬规则</h2><div class="grid"><section class="card"><h3>坐标系固定</h3><p>所有轨迹 Marker 都写 <code>header.frame_id='base_link'</code>。不要把目标线画在 <code>camera</code>、实际线画在 <code>base_link</code> 后再拿视觉位置比较。</p></section><section class="card"><h3>一条线，一个持续 Marker</h3><p>使用 <code>LINE_STRIP</code> 持续更新同一 namespace/id 的 points。不要每 20 ms 新建一个 Marker，否则 RViz 和网络都会被历史消息淹没。</p></section><section class="card"><h3>点列限长</h3><p>运行越久，points 越多。设置最大长度；超过时丢弃最早点，或者每个任务段开始时清空并发布 DELETE。</p></section><section class="card"><h3>实际点来自 FK</h3><p>绿色线不能直接复用目标点。它必须来自 selected q 的 FK，否则永远“完美重合”，失去诊断价值。</p></section></div>
-<h2>2. 最小发布器：目标线与实际线分开维护</h2><pre class="code"># 片段需放进 ROS 节点；marker_pub 由外层创建，forward_position 来自 04。
-# 例如 marker_pub = self.create_publisher(Marker, '/trajectory_markers', 10)。
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ROS 2 工程实战 07：RViz 轨迹 Marker 与闭环可视化</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <style>
+    :root{
+      --bg:#070b15;--card:#10192b;--card2:#080e1b;--line:#293954;
+      --fg:#eef5ff;--muted:#9baec8;--blue:#38bdf8;--green:#34d399;
+      --amber:#fbbf24;--pink:#f472b6;--red:#fb7185;--violet:#a78bfa
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.72 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+    main{max-width:1080px;margin:auto;padding:28px 20px 72px}
+    h1,h2,h3{line-height:1.28}
+    h1{margin:.25rem 0 .6rem;font-size:clamp(1.65rem,4vw,2.3rem)}
+    h2{margin-top:2.5rem;border-bottom:1px solid var(--line);padding-bottom:.45rem}
+    h3{margin:0 0 .55rem}
+    .crumb,.small{color:var(--muted);font-size:.9rem}
+    .crumb a{color:var(--blue);text-decoration:none}
+    .crumb a:hover{text-decoration:underline}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:17px 18px;margin:15px 0;min-width:0}
+    .guide{border-left:5px solid var(--blue);background:linear-gradient(110deg,#0c2943,#10192b)}
+    .warn{border-left:5px solid var(--amber);background:rgba(251,191,36,.06)}
+    .danger{border-left:5px solid var(--red);background:rgba(251,113,133,.07)}
+    .good{border-left:5px solid var(--green);background:rgba(52,211,153,.06)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+    .flow div{border:1px solid var(--line);border-radius:8px;padding:9px;font-size:.88rem;color:var(--muted);background:var(--card2)}
+    .flow b{display:block;color:var(--fg);margin-bottom:2px}
+    .code{overflow:auto;background:#050914;border:1px solid var(--line);border-radius:9px;padding:14px;color:#d8e8ff;font:13px/1.58 ui-monospace,Consolas,monospace;white-space:pre}
+    .table-wrap{overflow-x:auto}
+    .table{width:100%;border-collapse:collapse}
+    .table th,.table td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+    .table th{color:var(--blue);white-space:nowrap}
+    .view{background:#060b15;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:16px 0}
+    .view svg{display:block;width:100%;height:auto}
+    details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;background:var(--card2)}
+    summary{cursor:pointer;font-weight:700;color:var(--fg)}
+    details .ans{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:#cbd5e1;font-size:.94rem}
+    .end{background:linear-gradient(110deg,#102b27,#10192b);border-color:#216d5d}
+    .katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0;max-width:100%}
+    @media(max-width:740px){
+      main{padding:22px 14px}
+      .grid,.flow{grid-template-columns:1fr}
+      .table{font-size:.9rem}
+    }
+  </style>
+</head>
+<body>
+<main>
+  <p class="crumb">
+    <a href="00-progress.html">ROS 2 全景看板</a> ·
+    <a href="06-cartesian-line-and-time-law.html">上一篇：ROS2-06（笛卡尔直线与五次时间律）</a> ·
+    <a href="08-3r-position-jacobian.html">下一篇：ROS2-08（3R 位置 Jacobian） →</a>
+  </p>
+  <h1>ROS 2 工程实战 07：RViz 轨迹 Marker 与闭环可视化</h1>
+  <p class="small">把 ROS2-06 算好的纯 Python 关节序列真正驱动到 RViz 数字孪生中，同时在三维画面里把“期望目标线”“FK 实际线”和“当前末端点”叠加对比。机械臂看起来在动，并不证明它走对了——必须拿视觉证据说话。</p>
+
+  <section class="card guide">
+    <h2 style="margin-top:0;border:0;padding:0">工程痛点：一条轨迹至少有三种完全不同的含义</h2>
+    <p>在真实调试里，经常出现“算法看起来没报错，但机械臂走的根本不是你以为的那条线”。本篇在同一个 <code>base_link</code> 坐标系里同时画三样东西，让误差无处藏身：</p>
+    <ul>
+      <li><strong style="color:var(--blue);">半透明蓝色粗线（目标轨迹）：</strong>规划器期望末端经过的 \(\boldsymbol{P}(t)\)，线宽 \(12\text{ mm}\)、透明度 \(0.55\)；</li>
+      <li><strong style="color:var(--green);">实心绿色细线（FK 实际轨迹）：</strong>把本帧发出的关节角 \(\boldsymbol{q}(t)\) 重新代入 04 的 <code>forward_position</code> 回算出的真实位置，线宽 \(6\text{ mm}\)、不透明；</li>
+      <li><strong style="color:var(--pink);">粉色小球（当前末端点）：</strong>实时跟随当前时刻的 <code>tool0</code> 位置，与 URDF 机械臂末端严格重合。</li>
+    </ul>
+    <p class="small" style="margin-bottom:0"><strong>小技巧：</strong>把蓝色目标线做成“稍粗半透明光晕”，把绿色 FK 线做成“稍细实心内核”。如果整条运动学链路完全正确，你在 RViz 里会看到一条<strong>绿芯蓝边的完美同轴光带</strong>；一旦哪一步坐标系写反或误用关节插补，绿线立刻会从蓝带里“脱轨”出来！</p>
+    <div class="flow">
+      <div><b>① 复用 04/05/06</b>调用 <code>plan_cartesian_line</code></div>
+      <div><b>② 启动前预扫描</b>全段无错才开定时器</div>
+      <div><b>③ 50 Hz 同步发双话题</b><code>/joint_states</code> + Marker</div>
+      <div><b>④ RViz 叠加验真</b>蓝线、绿线与 <code>tool0</code> 重合</div>
+    </div>
+  </section>
+
+  <h2>1. 先对齐符号、ROS 2 话题与 Marker 契约</h2>
+  <p>在写节点前，先把本篇用到的所有物理量、ROS 2 话题名称、消息类型和 Marker 编号全部钉死，防止拼错话题名或坐标系名导致 RViz 一片空白：</p>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>名称 / 符号</th><th>消息类型 / 数据类型</th><th>所属坐标系 / 单位</th><th>职责与固定约定</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>/joint_states</code></td><td><code>sensor_msgs/msg/JointState</code></td><td>关节空间，\(\text{rad}\)</td><td>节点以 \(50\text{ Hz}\)（\(\Delta t = 0.02\text{ s}\)）发布 <code>['joint1', 'joint2', 'joint3']</code>，交给 <code>robot_state_publisher</code> 驱动 URDF 3D 模型</td></tr>
+        <tr><td><code>/trajectory_markers</code></td><td><code>visualization_msgs/msg/Marker</code></td><td><code>base_link</code>，\(\text{m}\)</td><td>向 RViz 发布轨迹折线与当前点；RViz 中需手动 Add → Marker 并选择该话题</td></tr>
+        <tr><td><code>ns='trajectory', id=0</code></td><td><code>Marker.LINE_STRIP</code></td><td><code>base_link</code>，\(\text{m}\)</td><td><strong style="color:var(--blue);">目标轨迹</strong>：按帧追加 \(\boldsymbol{P}(t)\)，<code>scale.x = 0.012</code>，蓝色半透明（\(\alpha = 0.55\)）</td></tr>
+        <tr><td><code>ns='trajectory', id=1</code></td><td><code>Marker.LINE_STRIP</code></td><td><code>base_link</code>，\(\text{m}\)</td><td><strong style="color:var(--green);">FK 实际轨迹</strong>：按帧追加 \(\text{FK}(\boldsymbol{q}(t))\)，<code>scale.x = 0.006</code>，绿色实心（\(\alpha = 1.0\)）</td></tr>
+        <tr><td><code>ns='trajectory', id=2</code></td><td><code>Marker.SPHERE</code></td><td><code>base_link</code>，\(\text{m}\)</td><td><strong style="color:var(--pink);">当前末端点</strong>：每帧更新球心坐标，直径 <code>scale = 0.024 m</code>，粉色实心</td></tr>
+        <tr><td>\(e_{\text{FK}}(k)\)</td><td>标量 \(\|\text{FK}(\boldsymbol{q}_k) - \boldsymbol{P}_k\|_2\)</td><td><code>base_link</code>，\(\text{m}\)</td><td>第 \(k\) 帧 FK 回代与目标坐标的欧氏距离；解析 IK 链路正常时应 \(\le 10^{-12}\text{ m}\)</td></tr>
+        <tr><td><code>MAX_POINTS</code></td><td>整数常数（默认 <code>2000</code>）</td><td>点数上限</td><td>单条 <code>LINE_STRIP</code> 最多保留的点数量，防止长时间运行导致消息体积无限膨胀</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="view">
+    <svg viewBox="0 0 900 350" role="img" aria-label="目标轨迹与实际轨迹对照示意图">
+      <rect width="900" height="350" fill="#060b15"/>
+      <line x1="80" y1="290" x2="840" y2="290" stroke="#40516d" stroke-width="2"/>
+      <line x1="80" y1="290" x2="80" y2="40" stroke="#40516d" stroke-width="2"/>
+      <text x="848" y="295" fill="#9baec8" font-size="14">X / Y (base_link)</text>
+      <text x="54" y="30" fill="#9baec8" font-size="14">Z</text>
+      <path d="M145 250 L700 90" stroke="#38bdf8" stroke-width="10" stroke-opacity="0.55" stroke-dasharray="14 8"/>
+      <path d="M145 250 C330 205 505 115 700 90" fill="none" stroke="#34d399" stroke-width="6"/>
+      <circle cx="470" cy="158" r="11" fill="#f472b6" stroke="#eef5ff" stroke-width="2"/>
+      <circle cx="145" cy="250" r="7" fill="#fbbf24"/>
+      <circle cx="700" cy="90" r="7" fill="#fbbf24"/>
+      <text x="128" y="276" fill="#fbbf24" font-size="15" font-weight="700">起点 A</text>
+      <text x="708" y="88" fill="#fbbf24" font-size="15" font-weight="700">终点 B</text>
+      <text x="345" y="82" fill="#38bdf8" font-size="15">目标轨迹 P(t)（id=0 蓝线）</text>
+      <text x="488" y="224" fill="#34d399" font-size="15">偏离示例：若误用关节插补，FK 绿线（id=1）会变弯</text>
+      <text x="488" y="152" fill="#f472b6" font-size="15">当前末端（id=2 粉球）</text>
+    </svg>
+  </div>
+
+  <h2>2. RViz Marker 的四个硬规则</h2>
+  <div class="grid">
+    <section class="card">
+      <h3>① 坐标系必须统一</h3>
+      <p>所有轨迹 Marker 都固定写 <code>header.frame_id = 'base_link'</code>，且与 RViz 左侧 <code>Global Options → Fixed Frame</code> 保持一致。不要把目标线画在 <code>world</code>、实际线画在 <code>base_link</code> 后拿肉眼比重合。</p>
+    </section>
+    <section class="card">
+      <h3>② 一条线复用同一个 ns / id</h3>
+      <p>使用 <code>Marker.LINE_STRIP</code> + <code>Marker.ADD</code>，持续向同一个 <code>(ns, id)</code> 的 <code>points</code> 列表追加点并重发，由 RViz 自动覆盖刷新。<strong>千万不要每 20 ms 递增 <code>id</code> 新建对象</strong>，否则几分钟后 RViz 会卡死。</p>
+    </section>
+    <section class="card">
+      <h3>③ 限制点列长度与循环清空</h3>
+      <p>每次新循环从头播放时清空 <code>points</code>，并设置 <code>MAX_POINTS = 2000</code> 上限，避免长时间演示时单条 Marker 消息越来越大、拖慢通信。</p>
+    </section>
+    <section class="card">
+      <h3>④ 绿线必须独立调用 FK 回算</h3>
+      <p>绿色实际线不能直接抄 <code>target</code>，必须把发给 <code>/joint_states</code> 的 <code>q</code> 重新送进 <code>forward_position(*q)</code>。只有把“规划输入”和“执行输出”拆开画，图形才具备诊断价值。</p>
+    </section>
+  </div>
+
+  <h2>3. 动手写完整节点：<code>line_marker_node.py</code>（直线 + 平面正方形双模式）</h2>
+  <section class="card guide">
+    <h3>文件写在哪里？复用你已有的 <code>my_arm_motion</code> 包</h3>
+    <p>打开你的 WSL2 工作区 <code>~/ros2_ws/src/my_arm_motion/my_arm_motion/</code>，确保 04/05 的 <code>kinematics_3r.py</code> 和 06 的 <code>cartesian_path.py</code> 已存在并验收通过，然后新建节点文件 <code>line_marker_node.py</code>。它只做一件事：<strong>启动前用 06 做全段预扫描 → 通过后以 50 Hz 同步发布 <code>/joint_states</code> 和三条 Marker</strong>。</p>
+  </section>
+
+  <h3>第一步：新建 <code>~/ros2_ws/src/my_arm_motion/my_arm_motion/line_marker_node.py</code></h3>
+  <pre class="code"># 文件路径：~/ros2_ws/src/my_arm_motion/my_arm_motion/line_marker_node.py
+import math
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import JointState
 from visualization_msgs.msg import Marker
 from geometry_msgs.msg import Point
 
-MAX_POINTS = 2000  # 每条线最多保留最近 2000 帧；按刷新率调整历史时长。
+from my_arm_motion.kinematics_3r import forward_position, solve_position_ik
+from my_arm_motion.cartesian_path import plan_cartesian_line
 
-def make_line(frame_id, namespace, marker_id, color):
-    """创建可反复更新的线 Marker；color=(r,g,b)，各项范围 0~1。
+MAX_POINTS = 2000
 
-    frame_id 是线上的点所用坐标系；namespace + marker_id 唯一标识一条线。
-    返回 Marker 对象；append_frame 才会给它的 points 加数据。
-    """
+# 模式 1（默认）：复用 ROS2-06 的三维斜直线 A -> B (总长约 0.3317 m，时长 3.0 s)
+LINE_WAYPOINTS = [
+    (0.50, 0.00, 0.65),
+    (0.40, 0.30, 0.75),
+]
+
+# 模式 2：固定水平面 z = 0.65 m 内的 0.20 m x 0.20 m 闭合正方形（4 条边，每边 2.0 s）
+# 已按当前 URDF (d=0.25, L1=0.50, L2=0.40) 与三轴限位预验算：
+# 全程 401 帧均在限位内，最大关节角速度约 0.521 rad/s，回到起点零翻肘闭合。
+SQUARE_WAYPOINTS = [
+    (0.56, -0.10, 0.65),  # V0：右前角
+    (0.56,  0.10, 0.65),  # V1：左前角
+    (0.36,  0.10, 0.65),  # V2：左后角
+    (0.36, -0.10, 0.65),  # V3：右后角
+    (0.56, -0.10, 0.65),  # 回到 V0 闭合
+]
+
+
+def make_line_marker(frame_id, namespace, marker_id, width, rgba):
+    """创建可反复覆写的 LINE_STRIP Marker。"""
     m = Marker()
-    # 两条线必须在同一个 frame 下比较；同一 ns 内用不同 id 区分。
     m.header.frame_id = frame_id
-    m.ns, m.id = namespace, marker_id
-    # ADD + 固定 ns/id 表示更新原线，而非每帧再造一个新对象。
-    m.type, m.action = Marker.LINE_STRIP, Marker.ADD
-    # LINE_STRIP 只用 scale.x 指定线宽，单位 m；alpha=1 保证可见。
-    m.scale.x = 0.008
-    # *color 展开三项 RGB；末尾的 1.0 是不透明度 alpha。
-    m.color.r, m.color.g, m.color.b, m.color.a = *color, 1.0
+    m.ns = namespace
+    m.id = marker_id
+    m.type = Marker.LINE_STRIP
+    m.action = Marker.ADD
+    m.pose.orientation.w = 1.0
+    m.scale.x = width
+    m.color.r, m.color.g, m.color.b, m.color.a = rgba
     return m
 
-# 蓝色目标轨迹与绿色 FK 回代轨迹分开维护，不能共用 points。
-target_line = make_line('base_link', 'trajectory', 0, (0.2, 0.75, 1.0))
-actual_line = make_line('base_link', 'trajectory', 1, (0.2, 0.9, 0.6))
 
-def append_frame(target_xyz, selected_q):
-    """接收同一帧目标点(m)和选中角度(rad)，更新目标线与 FK 实际线。
+def make_sphere_marker(frame_id, namespace, marker_id, diameter, rgba):
+    """创建表示当前末端位置的 SPHERE Marker。"""
+    m = Marker()
+    m.header.frame_id = frame_id
+    m.ns = namespace
+    m.id = marker_id
+    m.type = Marker.SPHERE
+    m.action = Marker.ADD
+    m.pose.orientation.w = 1.0
+    m.scale.x = m.scale.y = m.scale.z = diameter
+    m.color.r, m.color.g, m.color.b, m.color.a = rgba
+    return m
 
-    target_xyz 与 FK 输出均为 base_link 下 (x,y,z)。selected_q 是 05 的
-    selected["q"]；无合法解时不能继续调用本函数，必须报告失败点。
-    """
-    # * 将 (q1,q2,q3) 拆为三个参数；回算实际位置，不能拿目标冒充实际。
-    actual_xyz = forward_position(*selected_q)
-    # Point 是 Marker 的三维点；LINE_STRIP 按加入顺序将点连为折线。
-    target_line.points.append(Point(x=target_xyz[0], y=target_xyz[1], z=target_xyz[2]))
-    actual_line.points.append(Point(x=actual_xyz[0], y=actual_xyz[1], z=actual_xyz[2]))
-    # 限制历史长度，避免长时间运行后 Marker 消息无限增长。
-    del target_line.points[:-MAX_POINTS]
-    del actual_line.points[:-MAX_POINTS]
-    # 实际节点还需给每次发布的 Marker 赋当前 header.stamp，并配置发布者 QoS。
-    marker_pub.publish(target_line)
-    marker_pub.publish(actual_line)</pre>
-<h2>3. 再画正方形：先固定“在哪个平面”</h2><p>“画正方形”不是一句充分的任务定义。必须给出四个在 <code>base_link</code> 下的顶点，以及它所在的平面，例如固定 <code>z=0.65</code> 的水平平面，或固定 <code>y</code> 的竖直平面。四条边各复用 ROS2-06 的 A→B 直线生成器；每段开始前都进行完整 IK 预扫描。</p><section class="card warn"><strong>如果正方形只在 Marker 中出现，不代表机械臂实际走了它。</strong>只有绿色 FK 轨迹闭合且贴近蓝色目标边，才说明关节目标与轨迹链路正确。</section>
-<h2>4. 看图排错</h2><table class="table"><thead><tr><th>图上现象</th><th>优先怀疑</th></tr></thead><tbody><tr><td>两条线整体平移或旋转</td><td>frame_id 不一致，或目标并非 base_link 下坐标。</td></tr><tr><td>目标线直、实际线弯</td><td>误用了关节插补，或逐点 IK/FK 约定不一致。</td></tr><tr><td>线越来越卡</td><td>没有限制 points 长度，或不断创建新 Marker。</td></tr><tr><td>实际线中断</td><td>某一帧无可执行 IK；应停下并报告该目标点，不应静默跳过。</td></tr></tbody></table>
-<section class="card end"><h2 style="margin-top:0;border:0;padding:0">本篇结束时，你能用 RViz 证明什么？</h2><ul><li><strong>目标轨迹、实际 FK 轨迹、当前点属于不同证据，必须同时存在。</strong></li><li>你能看出路径误差到底来自坐标系、IK、关节插补还是可视化本身。</li><li>下一篇进入 Jacobian：不再问“下一个位置在哪”，而是问“这一瞬间末端应该朝哪儿、以多快速度动”。</li></ul></section>
-</main></body></html>
+
+def plan_waypoint_chain(waypoints, seg_duration, dt=0.02):
+    """将多段直线首尾相连并做全段预扫描；任意一帧不合法即立刻中止并报错。"""
+    # 先对第一个顶点求 IK，选第一支满足三轴限位的候选作为初始构型 q_cur
+    first_ik = solve_position_ik(*waypoints[0])
+    if not first_ik["reachable"]:
+        raise RuntimeError(f"起点 {waypoints[0]} 几何不可达: {first_ik['reason']}")
+    valid_starts = [c["q"] for c in first_ik["candidates"] if c["within_limits"]]
+    if not valid_starts:
+        raise RuntimeError(f"起点 {waypoints[0]} 所有候选均超出关节限位")
+
+    q_cur = valid_starts[0]
+    full_traj = []
+    max_fk_err = 0.0
+
+    for seg_idx in range(len(waypoints) - 1):
+        start_pt = waypoints[seg_idx]
+        end_pt = waypoints[seg_idx + 1]
+        plan = plan_cartesian_line(start_pt, end_pt, duration=seg_duration, q_start=q_cur, dt=dt)
+        if not plan["ok"]:
+            fail = plan["failed_step"]
+            raise RuntimeError(
+                f"第 {seg_idx + 1} 段 {start_pt} -> {end_pt} 在第 {fail['step']} 帧 "
+                f"(t={fail['t']:.2f}s, target={fail['target']}) 预扫描失败: {fail['reason']}"
+            )
+        max_fk_err = max(max_fk_err, plan["max_fk_error"])
+        # 第 2 段起跳过首帧，避免在折角顶点处重复停留两帧
+        frames = plan["trajectory"] if seg_idx == 0 else plan["trajectory"][1:]
+        full_traj.extend(frames)
+        # 用上一段末帧实际关节角承接下一段，保证跨段连续不翻肘
+        q_cur = plan["trajectory"][-1]["q"]
+
+    # 额外计算整段最大关节角速度，供启动日志验收
+    max_joint_vel = 0.0
+    for k in range(1, len(full_traj)):
+        q_prev = full_traj[k - 1]["q"]
+        q_now = full_traj[k]["q"]
+        step_vel = max(abs(a - b) / dt for a, b in zip(q_now, q_prev))
+        max_joint_vel = max(max_joint_vel, step_vel)
+
+    return full_traj, max_fk_err, max_joint_vel
+
+
+class LineMarkerNode(Node):
+    def __init__(self):
+        super().__init__("line_marker_node")
+
+        # 通过 ROS 2 参数切换演示模式：'line'（默认）或 'square'
+        self.declare_parameter("mode", "line")
+        self.declare_parameter("dt", 0.02)
+        mode = self.get_parameter("mode").get_parameter_value().string_value
+        self.dt = self.get_parameter("dt").get_parameter_value().double_value
+
+        if mode == "square":
+            waypoints, seg_duration = SQUARE_WAYPOINTS, 2.0
+        elif mode == "line":
+            waypoints, seg_duration = LINE_WAYPOINTS, 3.0
+        else:
+            raise ValueError(f"未知 mode={mode!r}，仅支持 'line' 或 'square'")
+
+        # 启动前先做整段预扫描；不通过绝不发布任何关节指令
+        self.trajectory, max_fk_err, max_vel = plan_waypoint_chain(
+            waypoints, seg_duration=seg_duration, dt=self.dt
+        )
+        self.get_logger().info(
+            f"[预扫描通过] mode={mode} | 总帧数={len(self.trajectory)} | "
+            f"最大 FK 误差={max_fk_err:.2e} m | 峰值关节速度={max_vel:.3f} rad/s"
+        )
+
+        self.joint_pub = self.create_publisher(JointState, "/joint_states", 10)
+        self.marker_pub = self.create_publisher(Marker, "/trajectory_markers", 10)
+
+        # 三类视觉证据分开维护，统一绑定在 base_link
+        self.target_line = make_line_marker("base_link", "trajectory", 0, 0.012, (0.22, 0.74, 0.97, 0.55))
+        self.actual_line = make_line_marker("base_link", "trajectory", 1, 0.006, (0.20, 0.83, 0.60, 1.00))
+        self.tip_sphere = make_sphere_marker("base_link", "trajectory", 2, 0.024, (0.96, 0.45, 0.71, 1.00))
+
+        self.frame_idx = 0
+        self.hold_ticks = 0  # 每跑完一轮在终点停顿 1 秒（50 帧）方便观察，再清线重播
+        self.timer = self.create_timer(self.dt, self._on_timer)
+
+    def _on_timer(self):
+        now = self.get_clock().now().to_msg()
+        frame = self.trajectory[self.frame_idx]
+        target_xyz = frame["target"]
+        q = frame["q"]
+        # 独立用 04 的 FK 回代计算实际末端位置，绝不拿 target 冒充实际轨迹
+        actual_xyz = forward_position(*q)
+
+        # 1) 发布 /joint_states 驱动 URDF 机械臂
+        js = JointState()
+        js.header.stamp = now
+        js.name = ["joint1", "joint2", "joint3"]
+        js.position = [float(q[0]), float(q[1]), float(q[2])]
+        self.joint_pub.publish(js)
+
+        # 2) 仅在播放阶段追加新点（终点停顿期间不重复塞点）
+        if self.hold_ticks == 0:
+            self.target_line.points.append(Point(x=target_xyz[0], y=target_xyz[1], z=target_xyz[2]))
+            self.actual_line.points.append(Point(x=actual_xyz[0], y=actual_xyz[1], z=actual_xyz[2]))
+            del self.target_line.points[:-MAX_POINTS]
+            del self.actual_line.points[:-MAX_POINTS]
+
+        self.target_line.header.stamp = now
+        self.actual_line.header.stamp = now
+        self.tip_sphere.header.stamp = now
+        self.tip_sphere.pose.position.x = actual_xyz[0]
+        self.tip_sphere.pose.position.y = actual_xyz[1]
+        self.tip_sphere.pose.position.z = actual_xyz[2]
+
+        self.marker_pub.publish(self.target_line)
+        self.marker_pub.publish(self.actual_line)
+        self.marker_pub.publish(self.tip_sphere)
+
+        # 3) 推进帧索引；到终点后停顿 50 帧（1 秒），再清空旧轨迹重新循环
+        if self.frame_idx + 1 < len(self.trajectory):
+            self.frame_idx += 1
+        elif self.hold_ticks < 50:
+            self.hold_ticks += 1
+        else:
+            self.frame_idx = 0
+            self.hold_ticks = 0
+            self.target_line.points.clear()
+            self.actual_line.points.clear()
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = LineMarkerNode()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == "__main__":
+    main()</pre>
+
+  <h3>第二步：在 <code>~/ros2_ws/src/my_arm_motion/setup.py</code> 注册节点入口并编译</h3>
+  <p>打开 <code>my_arm_motion/setup.py</code>，在 <code>entry_points</code> 的 <code>console_scripts</code> 列表里加上一行入口映射（保留原文件其他字段不变）：</p>
+  <pre class="code">    entry_points={
+        'console_scripts': [
+            'line_marker_node = my_arm_motion.line_marker_node:main',
+        ],
+    },</pre>
+  <p>然后回到 <code>~/ros2_ws</code> 编译并刷新环境：</p>
+  <pre class="code">cd ~/ros2_ws
+colcon build --packages-select my_arm_motion
+source install/setup.bash</pre>
+
+  <h2>4. 双终端 RViz 实操验收（必看：避开 <code>/joint_states</code> 抢话题大坑！）</h2>
+  <section class="card danger">
+    <strong>⚠️ 经典高发坑：不要同时启动 <code>display.launch.py</code> 或 <code>control.launch.py</code>！</strong>
+    <p style="margin:6px 0 0">回忆 ROS2-02 和 03：<code>display.launch.py</code> 会启动滑块节点 <code>joint_state_publisher_gui</code>，而 <code>control.launch.py</code> 会启动正弦波节点 <code>arm_trajectory_publisher</code>——<strong>它们都会往 <code>/joint_states</code> 发布数据！</strong>如果它们还开着，再跑本篇的 <code>line_marker_node</code>，两个发布者会同时抢同一个话题，导致 RViz 里的机械臂疯狂抽搐闪现。下面用<strong>纯净渲染终端</strong>（只开 <code>robot_state_publisher</code> + <code>rviz2</code>）彻底杜绝冲突。</p>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h3>终端 1：启动纯净渲染环境（无滑块、无正弦波）</h3>
+      <pre class="code">cd ~/ros2_ws
+source install/setup.bash
+
+# 1) 只启动 robot_state_publisher 负责 URDF -> /tf
+ros2 run robot_state_publisher robot_state_publisher \
+  --ros-args -p robot_description:="$(cat ~/ros2_ws/src/my_arm_description/urdf/my_arm.urdf)" &amp;
+
+# 2) 启动 RViz2
+rviz2</pre>
+      <p class="small">在 RViz2 左侧 Displays 面板依次确认：<strong>Fixed Frame = <code>base_link</code></strong> → Add <code>RobotModel</code>（Description Topic 选 <code>/robot_description</code>）→ Add <code>TF</code> → Add <code>Marker</code>（Topic 选 <code>/trajectory_markers</code>）。</p>
+    </section>
+    <section class="card">
+      <h3>终端 2：先后运行直线模式与正方形模式</h3>
+      <pre class="code">cd ~/ros2_ws
+source install/setup.bash
+
+# A. 先跑默认模式：ROS2-06 的 A -> B 三维直线
+ros2 run my_arm_motion line_marker_node
+
+# 按 Ctrl+C 停止后，再切换参数跑平面正方形：
+ros2 run my_arm_motion line_marker_node --ros-args -p mode:=square</pre>
+      <p class="small">想验证有没有话题冲突？再开终端 3 敲 <code>ros2 topic info /joint_states</code>，必须看到 <strong><code>Publisher count: 1</code></strong>；敲 <code>ros2 topic hz /joint_states</code> 应稳定在约 <code>50 Hz</code>。</p>
+    </section>
+  </div>
+
+  <h2>5. 为什么“画正方形”必须先定平面与顶点？</h2>
+  <p>在三维空间里，只说“画一个正方形”是欠定义的——它在什么高度、朝哪一面、边长多大、四个顶点是否在三轴限位内，都必须显式定死。本篇 <code>mode:=square</code> 固定在 <code>base_link</code> 的水平面 \(z = 0.65\text{ m}\) 内，画一个边长 \(0.20\text{ m}\) 的正方形，全部四条边复用了 ROS2-06 的 <code>plan_cartesian_line</code> 并按当前 URDF 数值验算通过：</p>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>顶点 / 边界指标</th><th>数值（<code>base_link</code> / 关节空间）</th><th>安全裕度检查</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>四个顶点顺序</td><td>\(V_0(0.56,-0.10,0.65) \to V_1(0.56,0.10,0.65) \to V_2(0.36,0.10,0.65) \to V_3(0.36,-0.10,0.65) \to V_0\)</td><td>四边长度均为 \(0.200\text{ m}\)，共 401 帧（\(8.0\text{ s}\)）</td></tr>
+        <tr><td>三轴实测角度范围</td><td>\(q_1 \in [-0.271, +0.271]\)，\(q_2 \in [-0.055, +0.357]\)，\(q_3 \in [+1.386, +1.877]\text{ rad}\)</td><td>全部落在 URDF 限位内（\(q_3\) 距上限 \(2.00\text{ rad}\) 仍有约 \(7.1^\circ\) 余量）</td></tr>
+        <tr><td>FK 误差与闭环检查</td><td>\(\max e_{\text{FK}} \approx 2.52 \times 10^{-16}\text{ m}\)，首尾关节角差 \(\|\boldsymbol{q}_{\text{end}} - \boldsymbol{q}_{\text{start}}\| = 0\)</td><td>峰值关节角速度 \(0.521\text{ rad/s}\)，全程零翻肘</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <section class="card warn">
+    <strong>如果正方形只出现在蓝色 Marker 里，不代表机械臂真的走了它！</strong>只有同时观察到：① 绿色 FK 线与蓝色目标边完美叠成同轴光带，② 粉色球体和 URDF 机械臂末端 <code>tool0</code> 始终严丝合缝，③ 四条边首尾闭合无跳变，才证明你的 IK、选支、时间律和 URDF 建模四者全部自洽。
+  </section>
+
+  <h2>6. 看图排错速查表</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>RViz 画面现象</th><th>优先怀疑原因</th><th>立即排查动作</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>机械臂在两个姿态之间疯狂抽搐闪现</td><td><code>/joint_states</code> 存在多个发布者（例如没关 <code>joint_state_publisher_gui</code>）</td><td>运行 <code>ros2 topic info /joint_states -v</code>，确保 <code>Publisher count: 1</code></td></tr>
+        <tr><td>两条线整体相对机械臂平移或旋转</td><td>Marker 的 <code>frame_id</code> 与 RViz <code>Fixed Frame</code> 不一致，或目标坐标并非 <code>base_link</code></td><td>检查代码中 <code>frame_id='base_link'</code> 且 RViz Fixed Frame 设为 <code>base_link</code></td></tr>
+        <tr><td>蓝线笔直，但绿线弯成弧线</td><td>误用了关节空间插补，或 <code>kinematics_3r.py</code> 中的杆长 / 零位与 URDF 不一致</td><td>对比 <code>forward_position(*q)</code> 与 <code>ros2 run tf2_ros tf2_echo base_link tool0</code></td></tr>
+        <tr><td>RViz 里只看到机械臂动，完全没有彩线</td><td>没有在 RViz 中添加 Marker 显示项，或 Topic 未选 <code>/trajectory_markers</code>，或 <code>alpha=0</code></td><td>检查 Displays → Marker → Topic，并用 <code>ros2 topic hz /trajectory_markers</code> 验流</td></tr>
+        <tr><td>启动节点直接报错退出，提示某帧失败</td><td>你改了顶点坐标，导致中途某帧不可达或超出三轴限位（这是预扫描在保护你！）</td><td>读日志里的 <code>step</code>、<code>target</code> 和 <code>reason</code>，把该段拉回安全工作区</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>7. 4 题快速自检（点击展开核对）</h2>
+  <details>
+    <summary>1. 为什么不能把目标坐标 <code>target_xyz</code> 直接同时写进蓝线和绿线的 <code>points</code>？</summary>
+    <div class="ans">如果绿线也抄 <code>target_xyz</code>，哪怕你的 IK 写错了、URDF 杆长填反了、或者关节发了乱码，两条线也永远 100% 重合，可视化就沦为了“自欺欺人的动画”，彻底失去验算诊断价值。</div>
+  </details>
+  <details>
+    <summary>2. 为什么 <code>plan_waypoint_chain</code> 在画正方形的第 2、3、4 条边时，要拿上一段的 <code>trajectory[-1]["q"]</code> 作为下一段的 <code>q_start</code>？</summary>
+    <div class="ans">因为每个折角顶点在几何上都有两支 IK 候选解。如果不拿上一段末帧的真实关节角承接，下一段重新从默认候选选支时，可能在拐角瞬间发生肘部翻转；同时还应跳过新段的第 0 帧，避免在顶点多停留一个冗余周期。</div>
+  </details>
+  <details>
+    <summary>3. 为什么本篇特意强调 <code>ros2 topic info /joint_states</code> 里 <code>Publisher count</code> 必须等于 1？</summary>
+    <div class="ans"><code>robot_state_publisher</code> 订阅 <code>/joint_states</code> 后，每收到一条消息就会立刻更新一次 <code>/tf</code>。如果滑块节点和轨迹节点同时往 <code>/joint_states</code> 发消息，两套角度交替覆盖，机械臂模型就会高速抖动闪现。</div>
+  </details>
+  <details>
+    <summary>4. 如果在 <code>mode:=square</code> 里把正方形的 \(x\) 范围从 \([0.36, 0.56]\) 往里挪到 \([0.26, 0.46]\)，为什么节点启动前就会报错中止？</summary>
+    <div class="ans">越靠近底座轴，小臂需要折得越紧；在 \((0.26, 0.10, 0.65)\) 附近所需的肘关节角 \(|q_3|\) 会超过 URDF 上限 \(2.00\text{ rad}\)。预扫描在启动定时器前就能抓出这处超限并拒绝发布，避免运行到半途卡死。</div>
+  </details>
+
+  <section class="card end">
+    <h2 style="margin-top:0;border:0;padding:0">本篇结束时，你已经搭起完整的 3R 位置控制闭环！</h2>
+    <ul>
+      <li>从 <strong>ROS2-04（单点 IK）→ 05（连续选支）→ 06（笛卡尔直线与五次时间律）→ 07（RViz 双轨 Marker 可视化）</strong>，你的 <code>my_arm_motion</code> 包已经能把任意合法的空间直线和多边形稳定跑进 3D 数字孪生。</li>
+      <li>你掌握了用“目标蓝带 + FK 绿芯 + 末端粉球”三合一验证运动学闭环的方法，也避开了多发布者抢 <code>/joint_states</code> 的经典坑。</li>
+      <li><a href="08-3r-position-jacobian.html" style="color:var(--blue);font-weight:700;">下一篇：ROS2-08（3R 位置 Jacobian） →</a> 不再只问“下一个位置在哪”，开始研究“此刻每个关节转多快，末端就朝哪儿以什么速度运动”。</li>
+    </ul>
+  </section>
+</main>
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          {left: '\\[', right: '\\]', display: true},
+          {left: '\\(', right: '\\)', display: false}
+        ],
+        throwOnError: false
+      });
+    }
+  });
+</script>
+</body>
+</html>

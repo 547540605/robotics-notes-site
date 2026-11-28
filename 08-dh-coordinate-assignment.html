@@ -29,7 +29,7 @@
     .tip { background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--success); padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .warn { background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .derive { background: var(--card-sub); border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; margin: 14px 0; }
-        
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
   </style>
 </head>
 <body>
@@ -51,7 +51,7 @@
       <div style="background:var(--card-sub); padding:9px 12px; border-radius:6px; border:1px solid var(--line);">
         <strong id="craig-ch3-capsules" style="color:#f59e0b;">💊 免翻书·干货提炼（原书不用翻）</strong>
         <ul style="margin:5px 0 0; padding-left:16px;">
-          <li><strong>§3.6 三空间映射 (P54)</strong>：驱动器空间（电机脉冲/丝杠行程）<span data-tex="\leftrightarrow"></span> 关节空间 <span data-tex="\Theta"></span> <span data-tex="\leftrightarrow"></span> 笛卡尔空间 <span data-tex="X"></span>（详见 <a href="09-joint-space-and-actuator-space.html">笔记 09</a>）。<br><strong>带走：</strong>先认清电机、关节、末端这三层变量及其映射，不能把电机脉冲直接当作关节角或 TCP 坐标。</li>
+          <li><strong>§3.6 三空间映射 (P54)</strong>：驱动器空间（电机脉冲/丝杠行程）<span data-tex="\leftrightarrow"></span> 关节空间 <span data-tex="\Theta"></span> <span data-tex="\leftrightarrow"></span> 笛卡尔空间 <span data-tex="X"></span>（工程接口延伸见 <a href="39-servo-cascade-and-limits.html">笔记 39：伺服三环与驱动器接口</a>）。<br><strong>带走：</strong>先认清电机、关节、末端这三层变量及其映射，不能把电机脉冲直接当作关节角或 TCP 坐标。</li>
           <li><strong>§3.7 PUMA 560 算例 (P55–56)</strong>：原书算例演示把 DH 表逐行代入单节变换，再按顺序连乘；详见 <a href="10-dh-table-to-forward-kinematics.html">笔记 10</a>。<br><strong>带走：</strong>能用<strong>自己机构</strong>的参数表生成各节变换并连乘即可；PUMA 的数值不能照搬到其他机械臂。</li>
         </ul>
       </div>

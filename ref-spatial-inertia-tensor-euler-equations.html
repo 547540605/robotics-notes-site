@@ -51,6 +51,7 @@
       color: #cbd5e1; padding: 7px 11px; font: 600 0.86rem/1.2 inherit; cursor: pointer;
     }
     button:hover { border-color: #64748b; color: #fff; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
   </style>
   <script>
     (function initKaTeXBootloader() {
@@ -110,7 +111,7 @@
   <h2>1. 空间刚体惯性张量 $\boldsymbol{I}$ 的第一性原理（Craig 原书 §6.3）</h2>
   <div class="card">
     <p style="font-size:0.95rem; line-height:1.75; margin-bottom:14px;">
-      回顾笔记 04：质点到转轴距离为 $r$ 时，转动惯量定义为 $I = \int r^2 dm$。<br>
+      回顾附录 3 与笔记 26：质点到转轴距离为 $r$ 时，转动惯量定义为 $I = \int r^2 dm$。<br>
       在三维空间笛卡尔坐标系中，设刚体上某个微元质点 $dm$ 的坐标为 $(x, y, z)$：
     </p>
 
@@ -332,19 +333,19 @@
       <div>
         <h3 style="margin:0 0 6px; color:#10b981; font-size:1.15rem;">🎯 恭喜通关牛顿方程与欧拉方程！下一步：进入 Newton-Euler 逆向力矩内推闭环！</h3>
         <p style="font-size:0.92rem; color:#cbd5e1; margin:0; line-height:1.65;">
-          我们已经完整推导了牛顿平动方程 $\boldsymbol{F}_i = m_i \dot{\boldsymbol{v}}_{C_i}$ 与欧拉转动方程 $\boldsymbol{N}_i = \boldsymbol{I}_i \dot{\boldsymbol{\omega}}_i + \boldsymbol{\omega}_i \times (\boldsymbol{I}_i \boldsymbol{\omega}_i)$。接下来在<strong>笔记 33</strong>中，我们将实现从机械臂末端向基座的<strong>逆向力矩内推（Inward Pass）</strong>，彻底解算出关节电机的驱动力矩！
+          我们已经完整推导了牛顿平动方程 $\boldsymbol{F}_i = m_i \dot{\boldsymbol{v}}_{C_i}$ 与欧拉转动方程 $\boldsymbol{N}_i = \boldsymbol{I}_i \dot{\boldsymbol{\omega}}_i + \boldsymbol{\omega}_i \times (\boldsymbol{I}_i \boldsymbol{\omega}_i)$。接下来在<strong>笔记 31（31a–31d）</strong>中，我们将实现从机械臂末端向基座的<strong>逆向力矩内推（Inward Pass）</strong>，彻底解算出关节电机的驱动力矩！
         </p>
       </div>
-      <a href="27-recursive-newton-euler-dynamics.html" style="background:#10b981; color:#040711; text-decoration:none; font-weight:bold; font-size:0.95rem; padding:10px 22px; border-radius:6px; white-space:nowrap; display:inline-block;">
-        返回主线笔记 04：递归 Newton-Euler 动力学算法 →
+      <a href="31-rnea-overview.html" style="background:#10b981; color:#040711; text-decoration:none; font-weight:bold; font-size:0.95rem; padding:10px 22px; border-radius:6px; white-space:nowrap; display:inline-block;">
+        返回主线笔记 31：递归 Newton-Euler 动力学总览 →
       </a>
     </div>
   </div>
 
   <div class="back-nav" style="margin-top:30px;">
-    <a href="index.html">← 返回课程主目录</a> | 
-    <a href="27-recursive-newton-euler-dynamics.html">上一篇：31. 小臂质心正交解耦与牛顿力标定</a> | 
-    <a href="27-recursive-newton-euler-dynamics.html">返回主线：32. 递归 Newton-Euler 动力学算法 →</a>
+    <a href="00-progress.html">← 返回学习看板</a> | 
+    <a href="30-recursive-newton-euler-dynamics.html">上一篇：30. 小臂质心正交解耦与牛顿力标定</a> | 
+    <a href="31-rnea-overview.html">返回主线：31. 递归 Newton-Euler 动力学总览 →</a>
   </div>
 </main>
 <script>

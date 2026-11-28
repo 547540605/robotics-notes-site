@@ -21,6 +21,7 @@
       --danger: #f43f5e;
       --success: #10b981;
       --rail: #0f172a;
+      --ans: #172033;
     }
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.72 system-ui,"Microsoft YaHei",sans-serif}main{max-width:930px;margin:auto;padding:28px 20px 70px}h1,h2{line-height:1.28}h2{margin-top:2.35rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}.card,.q{border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}.intro{background:var(--soft)}.q h3{margin:0 0 .7rem;font-size:1rem}.choice{display:block;margin:.45rem 0}input[type=text],textarea{width:100%;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:7px;font:inherit}textarea{min-height:92px}details{margin-top:12px;background:var(--ans);border-radius:7px;padding:0 12px}summary{cursor:pointer;font-weight:700;padding:8px 0}.answer{padding:0 0 10px}.answer p{margin:.65rem 0}.math{display:block;text-align:center;margin:.75rem 0;overflow:auto}.tag{border:1px solid var(--line);border-radius:99px;padding:1px 8px;font-size:.85rem}.muted{color:color-mix(in srgb,var(--fg) 62%,var(--bg))}@media(max-width:580px){main{padding:22px 14px}}
   
@@ -28,12 +29,12 @@
     .tip { background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--success); padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .warn { background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .derive { background: var(--card-sub); border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; margin: 14px 0; }
-        
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
   </style>
 </head>
 <body>
 <main>
-  <p class="muted"><a href="00-progress.html#craig-ch4">学习进度 §4</a> · <a href="craig-04-reading-guide.html">第 4 章总入口</a> · <a href="04-planar-two-link-forward-kinematics.html">笔记 04：正运动学</a> · <a href="10-dh-table-to-forward-kinematics.html">笔记 10：DH 正运动学</a> · <a href="12-planar-two-link-inverse-kinematics.html">§4.4（笔记 12）：几何逆解</a></p>
+  <p class="muted"><a href="00-progress.html#craig-ch4">学习进度 §4</a> · <a href="craig-04-reading-guide.html">第 4 章总入口</a> · <a href="04-planar-two-link-forward-kinematics.html">笔记 04：正运动学</a> · <a href="10-dh-table-to-forward-kinematics.html">笔记 10：DH 正运动学</a> · <a href="12-planar-two-link-inverse-kinematics.html">§4.4（笔记 12）：几何逆解</a> · <a href="14-planar-two-link-jacobian.html">下一章：笔记 14（雅可比矩阵） →</a></p>
   <h1>笔记 13：平面两连杆正/逆运动学混合自测</h1>
   <div class="card intro"><strong>这一份只检查一个闭环：</strong>已知 <span data-tex="q_1,q_2"></span> 时能正向求末端；已知目标 <span data-tex="(x,y)"></span> 时能判可达、求两支逆解，并代回验证。先自行作答，再展开各题讲解。</div>
   <div id="root"></div>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>笔记 04：多连杆空间角速度与角加速度递推——从基座外推到陀螺效应（Craig 原书 §6.2）</title>
+  <title>笔记 27：多连杆空间角速度与角加速度递推——从基座外推到陀螺效应（Craig 原书 §6.2）</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
@@ -46,6 +46,7 @@
     .table-custom { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
     .table-custom th, .table-custom td { border: 1px solid var(--border); padding: 10px 14px; text-align: left; }
     .table-custom th { background: #0f172a; color: var(--accent); font-weight: bold; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
   </style>
   <script>
     (function initKaTeXBootloader() {
@@ -75,12 +76,12 @@
 </head>
 <body>
 <main>
-  <h1>笔记 04：多连杆空间角速度与角加速度递推——从基座外推到陀螺效应（Craig 原书 §6.2）</h1>
+  <h1>笔记 27：多连杆空间角速度与角加速度递推——从基座外推到陀螺效应（Craig 原书 §6.2）</h1>
   <div class="lead">掌握多连杆串联臂空间角速度外推（式 6.45）与角加速度外推（式 6.46），深入探索 3D 坐标系对齐与陀螺交叉项（Gyroscopic term）。</div>
 <div class="card" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-left:4px solid #38bdf8; padding:20px 24px;">
     <h3 style="margin-top:0; color:#38bdf8; font-size:1.2rem;">💡 30 秒人话总览：Newton-Euler 算法到底在干啥？</h3>
     <p style="font-size:0.95rem; line-height:1.7; margin-bottom:12px;">
-      我们在笔记 27 里推导了单根棍子。但当 6 根棍子串在一起高速挥舞时，每个电机该出多大力气？<br>
+      我们在笔记 26 里推导了单根棍子。但当 6 根棍子串在一起高速挥舞时，每个电机该出多大力气？<br>
       整个 Newton-Euler 动力学算法在工程上说白了只有<strong>极其朴素的两趟流水线</strong>：
     </p>
     
@@ -290,19 +291,19 @@
       <div>
         <h3 style="margin:0 0 6px; color:#38bdf8; font-size:1.15rem;">🎯 恭喜掌握角速度与角加速度递推！下一步：进入单连杆线加速度空间解耦！</h3>
         <p style="font-size:0.92rem; color:#cbd5e1; margin:0; line-height:1.65;">
-          有了各连杆的角速度与角加速度后，在<strong>笔记 04</strong>中，我们将推导切向加速度、向心加速度与基座平动的空间合成，并进行单连杆 880px 宽幅正交几何解耦！
+          有了各连杆的角速度与角加速度后，在<strong>笔记 28</strong>中，我们将推导切向加速度、向心加速度与基座平动的空间合成，并进行单连杆 880px 宽幅正交几何解耦！
         </p>
       </div>
-      <a href="27-recursive-newton-euler-dynamics.html" style="background:#38bdf8; color:#040711; text-decoration:none; font-weight:bold; font-size:0.95rem; padding:10px 22px; border-radius:6px; white-space:nowrap; display:inline-block;">
-        进入笔记 04：单连杆线加速度空间解耦 →
+      <a href="28-recursive-newton-euler-dynamics.html" style="background:#38bdf8; color:#040711; text-decoration:none; font-weight:bold; font-size:0.95rem; padding:10px 22px; border-radius:6px; white-space:nowrap; display:inline-block;">
+        进入笔记 28：单连杆线加速度空间解耦 →
       </a>
     </div>
   </div>
 
   <div class="back-nav" style="margin-top:30px;">
-    <a href="index.html">← 返回课程主目录</a> | 
-    <a href="26-single-joint-dynamics.html">上一篇：27. 单关节动力学</a> | 
-    <a href="27-recursive-newton-euler-dynamics.html">下一篇：29. 单连杆线加速度空间解耦 →</a>
+    <a href="00-progress.html">← 返回学习看板</a> | 
+    <a href="26-single-joint-dynamics.html">上一篇：26. 单关节动力学</a> | 
+    <a href="28-recursive-newton-euler-dynamics.html">下一篇：28. 单连杆线加速度空间解耦 →</a>
   </div>
 </main>
 <script>

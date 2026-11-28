@@ -27,13 +27,13 @@
     .tip { background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--success); padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .warn { background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .derive { background: var(--card-sub); border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; margin: 14px 0; }
-        
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
   </style>
 </head>
 <body>
 <main>
-  <p class="small"><a href="00-progress.html">学习进度</a> · <a href="14-planar-two-link-jacobian.html">笔记 04：雅可比矩阵</a></p>
-  <h1>16. 二维两连杆的奇异位形</h1>
+  <p class="small"><a href="00-progress.html">学习进度</a> · <a href="14-planar-two-link-jacobian.html">上一篇：笔记 14（雅可比矩阵）</a> · <a href="16-planar-jacobian-velocity.html">下一篇：笔记 16（速度雅可比） →</a></p>
+  <h1>15. 二维两连杆的奇异位形</h1>
   <p class="lead">上一页的 <span data-tex="J_1,J_2"></span> 是两支末端位移箭头。这一页只问一件事：什么时候两支箭头失去夹角，以至于末端在当前瞬间少了一个可动方向？</p>
   <div class="lesson">
     <aside class="lab" aria-label="二维两连杆奇异位形交互图">
@@ -45,11 +45,11 @@
     </aside>
     <section>
       <h2>先看两列到底在表达什么</h2>
-      <p>在笔记 15 中，雅可比矩阵写成 <span data-tex="J=[J_1\ J_2]"></span>。第 1 列 <span data-tex="J_1"></span> 是只让关节 1 增加一点时的末端位移趋势；第 2 列 <span data-tex="J_2"></span> 同理。左下图为了看清方向，先把这两个二维向量都从同一个观察原点画出。</p>
+      <p>在笔记 14 中，雅可比矩阵写成 <span data-tex="J=[J_1\ J_2]"></span>。第 1 列 <span data-tex="J_1"></span> 是只让关节 1 增加一点时的末端位移趋势；第 2 列 <span data-tex="J_2"></span> 同理。左下图为了看清方向，先把这两个二维向量都从同一个观察原点画出。</p>
       <p>本页始终使用这台两连杆的完整雅可比矩阵；两根杆长仍为 <span data-tex="L_1=2.6,\ L_2=2.0"></span>：</p>
       <span class="math" data-tex="J(q)=\begin{bmatrix}-L_1\sin q_1-L_2\sin(q_1+q_2)&-L_2\sin(q_1+q_2)\\L_1\cos q_1+L_2\cos(q_1+q_2)&L_2\cos(q_1+q_2)\end{bmatrix}"></span>
       <p>从左到右读：左列就是 <span data-tex="J_1"></span>，右列就是 <span data-tex="J_2"></span>。后面“完全伸直”的矩阵，只是把 <span data-tex="q_1=q_2=0"></span> 代进这整个式子。</p>
-      <div class="derive"><span class="math" data-tex="\Delta p\approx J_1\Delta q_1+J_2\Delta q_2"></span><p><strong>笔记 04 不提供 <span data-tex="\Delta q_1,\Delta q_2"></span> 的输入。</strong>它们可在<a href="14-planar-two-link-jacobian.html">笔记 04 的位移实验</a>中调节；这里专门调当前姿态 <span data-tex="q_1,q_2"></span>，观察蓝、绿两列的夹角会不会消失。两列不平行时，笔记 15 中的两个增量理论上可以拼出不同方向的 <span data-tex="\Delta p"></span>。</p></div>
+      <div class="derive"><span class="math" data-tex="\Delta p\approx J_1\Delta q_1+J_2\Delta q_2"></span><p><strong>本页（笔记 15）不提供 <span data-tex="\Delta q_1,\Delta q_2"></span> 的输入。</strong>它们可在<a href="14-planar-two-link-jacobian.html">笔记 14 的位移实验</a>中调节；这里专门调当前姿态 <span data-tex="q_1,q_2"></span>，观察蓝、绿两列的夹角会不会消失。两列不平行时，笔记 14 中的两个增量理论上可以拼出不同方向的 <span data-tex="\Delta p"></span>。</p></div>
 
       <h2>完全伸直时，为什么少了一个方向</h2>
       <p>点击“完全伸直”，使 <span data-tex="q_1=q_2=0"></span>。两根杆都沿基座 <span data-tex="x_0"></span> 方向，末端在最右边。此时对正运动学求导得到：</p>

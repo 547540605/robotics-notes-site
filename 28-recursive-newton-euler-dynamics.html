@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>笔记 04：单连杆线加速度递推——从位置求导到空间三大分量正交解耦（Craig 原书 §6.2）</title>
+  <title>笔记 28：单连杆线加速度递推——从位置求导到空间三大分量正交解耦（Craig 原书 §6.2）</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
@@ -46,6 +46,7 @@
     .table-custom { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
     .table-custom th, .table-custom td { border: 1px solid var(--border); padding: 10px 14px; text-align: left; }
     .table-custom th { background: #0f172a; color: var(--accent); font-weight: bold; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
   </style>
   <script>
     (function initKaTeXBootloader() {
@@ -75,7 +76,7 @@
 </head>
 <body>
 <main>
-  <h1>笔记 04：单连杆线加速度递推——从位置求导到空间三大分量正交解耦（Craig 原书 §6.2）</h1>
+  <h1>笔记 28：单连杆线加速度递推——从位置求导到空间三大分量正交解耦（Craig 原书 §6.2）</h1>
   <div class="lead">从位置矢量对时间求二阶导数的第一性原理出发，彻底拆解切向加速度、向心加速度与基座平动的空间合成，并进行 880px 宽幅正交几何分解（步骤 A & B）。</div>
 <!-- ========================================================================= -->
   <!-- 3. 连杆线速度与线加速度递推 -->
@@ -407,19 +408,19 @@
       <div>
         <h3 style="margin:0 0 6px; color:#38bdf8; font-size:1.15rem;">🎯 单连杆线加速度通关！下一步：进入两连杆两级空间外推！</h3>
         <p style="font-size:0.92rem; color:#cbd5e1; margin:0; line-height:1.65;">
-          我们已经算出了手肘原点 $\{2\}$ 的空间加速度。在<strong>笔记 04</strong>中，我们将以手肘为基底，继续外推至小臂质心 $C_2$，并进行牛顿惯性力 $\boldsymbol{F}_2 = m_2 \dot{\boldsymbol{v}}_{C2}$ 的严格实证！
+          我们已经算出了手肘原点 $\{2\}$ 的空间加速度。在<strong>笔记 29</strong>中，我们将以手肘为基底，继续外推至小臂质心 $C_2$，并进行牛顿惯性力 $\boldsymbol{F}_2 = m_2 \dot{\boldsymbol{v}}_{C2}$ 的严格实证！
         </p>
       </div>
-      <a href="27-recursive-newton-euler-dynamics.html" style="background:#38bdf8; color:#040711; text-decoration:none; font-weight:bold; font-size:0.95rem; padding:10px 22px; border-radius:6px; white-space:nowrap; display:inline-block;">
-        进入笔记 04：两连杆空间外推与质心牛顿力 →
+      <a href="29-recursive-newton-euler-dynamics.html" style="background:#38bdf8; color:#040711; text-decoration:none; font-weight:bold; font-size:0.95rem; padding:10px 22px; border-radius:6px; white-space:nowrap; display:inline-block;">
+        进入笔记 29：两连杆空间外推与质心牛顿力 →
       </a>
     </div>
   </div>
 
   <div class="back-nav" style="margin-top:30px;">
-    <a href="index.html">← 返回课程主目录</a> | 
-    <a href="27-recursive-newton-euler-dynamics.html">上一篇：28. 空间角速度与角加速度递推</a> | 
-    <a href="27-recursive-newton-euler-dynamics.html">下一篇：30. 两连杆空间外推与质心牛顿力 →</a>
+    <a href="00-progress.html">← 返回学习看板</a> | 
+    <a href="27-recursive-newton-euler-dynamics.html">上一篇：27. 空间角速度与角加速度递推</a> | 
+    <a href="29-recursive-newton-euler-dynamics.html">下一篇：29. 两连杆空间外推与质心牛顿力 →</a>
   </div>
 </main>
 <script>

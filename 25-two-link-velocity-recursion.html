@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>26. 两连杆速度递推：把每一步真的算到末端</title>
+  <title>25. 两连杆速度递推：把每一步真的算到末端</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -159,20 +159,21 @@
     .tip { background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--success); padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .warn { background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .derive { background: var(--card-sub); border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; margin: 14px 0; }
-        
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
   </style>
 </head>
 <body>
 <main>
   <p class="small">
     <a href="00-progress.html">学习进度</a> ·
-    <a href="23-angular-velocity-propagation.html">笔记 04：三维角速度递推</a> ·
-    <a href="24-linear-velocity-propagation.html">笔记 04：三维线速度递推</a> ·
+    <a href="23-angular-velocity-propagation.html">笔记 23：三维角速度递推</a> ·
+    <a href="24-linear-velocity-propagation.html">上一篇：笔记 24（三维线速度递推）</a> ·
+    <a href="26-single-joint-dynamics.html">下一章：笔记 26（单关节动力学） →</a> ·
     <a href="ref-rigid-body-rotation-foundations.html#notation-dict">📖 基础专栏：四角记号法字典</a>
   </p>
-  <h1>26. 两连杆速度递推：把每一步真的算到末端</h1>
+  <h1>25. 两连杆速度递推：把每一步真的算到末端</h1>
   <p class="lead">
-    笔记 24、25 给出了“从上一节传到下一节”的通用公式。本篇不引进任何新规则：只用一台平面两连杆机械臂，按原书例 5.3 的顺序把 <strong>基座 → 关节 1 → 肘部 → 末端</strong> 的角速度和线速度逐步推算出来。
+    笔记 23、24 给出了“从上一节传到下一节”的通用公式。本篇不引进任何新规则：只用一台平面两连杆机械臂，按原书例 5.3 的顺序把 <strong>基座 → 关节 1 → 肘部 → 末端</strong> 的角速度和线速度逐步推算出来。
   </p>
 
   <div class="lesson">
@@ -364,7 +365,7 @@
           </thead>
           <tbody>
             <tr style="border-bottom:1px solid var(--line)">
-              <td style="padding:8px"><strong>路径 1：解析偏导法</strong><br><small><a href="16-planar-jacobian-velocity.html" style="color:#0284c7">（回顾笔记 17）</a></small></td>
+              <td style="padding:8px"><strong>路径 1：解析偏导法</strong><br><small><a href="16-planar-jacobian-velocity.html" style="color:#0284c7">（回顾笔记 16）</a></small></td>
               <td style="padding:8px">直接对正运动学位置公式求偏导：<br><span data-tex="\boldsymbol{J} = \frac{\partial f(\boldsymbol{q})}{\partial \boldsymbol{q}}"></span></td>
               <td style="padding:8px"><strong>优点</strong>：低自由度（2/3 轴）手算极其直观快捷。<br><strong>缺点</strong>：6 轴复杂空间机械臂时偏导式极其冗长。</td>
             </tr>

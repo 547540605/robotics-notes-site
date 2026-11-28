@@ -25,19 +25,19 @@
     .tip { background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--success); padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .warn { background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .derive { background: var(--card-sub); border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; margin: 14px 0; }
-        
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
   </style>
   <style>@media(min-width:1150px){.lab>.card .control{grid-template-columns:minmax(0,1fr) 62px;gap:6px}.lab>.card .control span{grid-column:1/-1}}
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; margin: 16px 0; }
     .tip { background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--success); padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .warn { background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .derive { background: var(--card-sub); border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; margin: 14px 0; }
-        
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
   </style>
 </head>
 <body><main>
-  <p class="small"><a href="00-progress.html">学习进度</a> · <a href="19-time-varying-position-velocity.html">笔记 04：位置、速度与切线</a></p>
-  <h1>22. 空间刚体速度：一点如何带动另一点</h1>
+  <p class="small"><a href="00-progress.html">学习进度</a> · <a href="19-time-varying-position-velocity.html">上一篇：笔记 19（位置、速度与切线）</a> · <a href="22-velocity-propagation.html">下一篇：笔记 22（速度递推） →</a></p>
+  <h1>21. 空间刚体速度：一点如何带动另一点</h1>
   <p class="lead">上一页是一根平面连杆的一个末端点。现在把视野放到三维：同一块刚体上选一个参考点 A，再选另一个点 B。A 的平移会带着 B 一起走；刚体的转动还会让 B 多出一段速度。</p>
   <section class="card"><h2>这一页只想回答一个问题</h2><p><strong>同一根三维刚体杆上，已知参考点 A 此刻怎么动，点 B 此刻怎么动？</strong>这不是先讲整台机械臂，也不是让你马上背叉乘；我们只研究图中的一根橙杆，杆两端固定着 A、B 两点。</p><ol class="steps"><li><strong>整根杆只平移、不转动：</strong>A 和 B 并排一起走，因此 <span data-tex="v_B=v_A"></span>。</li><li><strong>A 固定、整根杆只转动：</strong>为了把画面说清楚，先规定<strong>转轴穿过 A</strong>；A 在转轴上不动，B 围着这根轴绕 A 走圆弧。</li><li><strong>平移和转动同时发生：</strong>把“平移带来的速度”和“相对 A 转动带来的切线速度”相加。</li></ol><p>所以这一轮的终点只有一句：<strong>B 的速度 = A 被整体搬走的速度 + B 相对 A 转动额外得到的切线速度。</strong>先用左图的三种模式看现象，不必一开始就调一堆三维分量。</p><p class="tip"><strong>别把教学画面误读成真实机械臂一定有一根固定轴穿过 A。</strong>一般刚体运动可以拆成“选定参考点 A 的平移”加“相对 A 的转动”；为了把第二项单独看清，互动图的“只绕 A 转”才特意把 A 固定，并画一根穿过 A 的 z 轴。</p></section>
   <div class="lesson">

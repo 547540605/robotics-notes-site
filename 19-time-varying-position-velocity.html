@@ -25,12 +25,12 @@
     .tip { background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--success); padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .warn { background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .derive { background: var(--card-sub); border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; margin: 14px 0; }
-        
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
   </style>
 </head>
 <body><main>
-  <p class="small"><a href="00-progress.html">学习进度</a> · <a href="18-resolved-rate-motion.html">笔记 04：用逆速度让末端靠近目标</a></p>
-  <h1>20. 位置随时间变化：速度从哪里来</h1>
+  <p class="small"><a href="00-progress.html">学习进度</a> · <a href="18-resolved-rate-motion.html">上一篇：笔记 18（逆速度伺服逼近）</a> · <a href="20-velocity-jacobian-review-quiz.html">阶段自测：笔记 20</a> · <a href="21-spatial-rigid-body-velocity.html">下一篇：笔记 21（空间刚体速度） →</a></p>
+  <h1>19. 位置随时间变化：速度从哪里来</h1>
   <p class="lead">前面的雅可比关系 <span data-tex="\dot p=J(q)\dot q"></span> 看起来像一条突然出现的公式。本页先把它缩小到<strong>一根在平面内转动的连杆</strong>：位置怎样写成 <span data-tex="p(t)"></span>，速度怎样由位置变化得到，以及为何转动关节会让末端沿圆的切线方向运动。</p>
   <div class="lesson">
     <aside class="lab" aria-label="单连杆位置和速度交互图">

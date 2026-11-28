@@ -40,10 +40,14 @@
       --primary: #38bdf8;
       --accent: #0284c7;
       --success: #10b981;
+      --green: #10b981;
       --warn: #f59e0b;
+      --amber: #f59e0b;
+      --yellow: #eab308;
       --danger: #ef4444;
       --purple: #a855f7;
     }
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -101,6 +105,7 @@
     .badge-green { background: rgba(16, 185, 129, 0.2); color: var(--success); }
     .badge-blue { background: rgba(56, 189, 248, 0.2); color: var(--primary); }
     .badge-amber { background: rgba(245, 158, 11, 0.2); color: var(--warn); }
+    .badge-yellow { background: rgba(234, 179, 8, 0.2); color: var(--yellow); }
     .badge-purple { background: rgba(168, 85, 247, 0.2); color: var(--purple); }
     .badge-gray { background: #334155; color: #94a3b8; }
 
@@ -217,14 +222,14 @@
     <!-- 4 大核心指标数据卡片 -->
     <div class="hero-grid">
       <div class="stat-card">
-        <div style="color:var(--muted); font-size:0.85rem;">第一阶段通关度</div>
-        <div class="stat-val" style="color:#10b981;">100%</div>
-        <small style="color:var(--muted);">基础三节点闭环全通</small>
+        <div style="color:var(--muted); font-size:0.85rem;">当前实战进度</div>
+        <div class="stat-val" style="color:#10b981;">01–05</div>
+        <small style="color:var(--muted);">基础三节点闭环 + IK/选支纯函数已通</small>
       </div>
       <div class="stat-card">
-        <div style="color:var(--muted); font-size:0.85rem;">已产出实战笔记</div>
-        <div class="stat-val">3 <span style="font-size:1rem; color:var(--muted);">篇</span></div>
-        <small style="color:var(--muted);">通信底座 + 建模 + 驱动</small>
+        <div style="color:var(--muted); font-size:0.85rem;">已上线教程</div>
+        <div class="stat-val">20 <span style="font-size:1rem; color:var(--muted);">篇</span></div>
+        <small style="color:var(--muted);">00 部署 + 01–13 / 15–20 全线课程</small>
       </div>
       <div class="stat-card">
         <div style="color:var(--muted); font-size:0.85rem;">开发与仿真环境</div>
@@ -233,8 +238,8 @@
       </div>
       <div class="stat-card">
         <div style="color:var(--muted); font-size:0.85rem;">下一攻坚核心</div>
-        <div class="stat-val" style="color:var(--warn); font-size:1.45rem; line-height:2rem;">04 逆运动学 IK</div>
-        <small style="color:var(--muted);">末端空间直线笛卡尔规划</small>
+        <div class="stat-val" style="color:var(--warn); font-size:1.45rem; line-height:2rem;">06–07 直线与 Marker</div>
+        <small style="color:var(--muted);">笛卡尔直线预扫描 + RViz 双轨可视化</small>
       </div>
     </div>
   </div>
@@ -331,9 +336,8 @@
       先用当前 3R 数字孪生把“目标点 → 合法关节角 → 平滑直线”亲手跑通。这里仅处理末端位置，不伪装成六维位姿控制。
     </p>
     <div style="margin:0 0 12px 0; padding:11px 13px; border:1px solid rgba(251,191,36,.55); border-left:4px solid var(--warn); border-radius:8px; background:rgba(251,191,36,.06); font-size:.88rem;">
-      <strong style="color:var(--warn);">现在从这里继续：</strong>理论 32–37 已把轨迹、PID、CTC、柔顺与数值闭环走完；工程上先做 <strong>04 单点 IK</strong>，再按 05→06→07→08→09→10 逐一增加能力。当前资料仓库没有 ROS 源码工作区，因此实现者应按 <a href="implementation-handoff.md" style="color:var(--primary);">实施交接规格的 S2→S5</a> 创建包和验证证据，不能跳过纯函数与 FK 回代直接做 RViz 演示。
+      <strong style="color:var(--warn);">现在从这里继续：</strong>理论 32–37 已把轨迹、PID、CTC、柔顺与数值闭环走完；工程上按 <strong>04 单点 IK → 05 连续选支 → 06 笛卡尔直线 → 07 RViz Marker → 08–10 Jacobian/TF2</strong> 逐一推进。每个模块先跑通纯函数与 FK 回代验收，再接入 RViz 可视化。
     </div>
-    <p style="margin:0 0 12px 0; font-size:0.86rem; display:flex; gap:14px; flex-wrap:wrap;"><a href="04-13-engineering-roadmap.md" style="color:var(--primary);">📋 打开 ROS2-04～13 可跟做执行路线</a><a href="04-10-review-matrix.md" style="color:var(--primary);">🔎 打开 04～10 实施 Review 矩阵</a></p>
 
     <div class="note-list">
       <!-- 04 -->
@@ -461,7 +465,7 @@
     <p style="color:var(--muted); font-size:0.88rem; margin:0 0 10px 0;">
       从手写 3R 原理迁移到六轴工业框架：描述、规划配置、碰撞场景、轨迹控制器与执行反馈各自独立。
     </p>
-    <p style="margin:0 0 12px 0; font-size:0.88rem;"><a href="implementation-handoff.md" style="color:var(--primary);">查看实施交接规格：包职责、接口契约、验收与 review 红线 →</a></p>
+    <p style="margin:0 0 12px 0; font-size:0.88rem; color:var(--muted);">实施约定：各功能包职责隔离（运动学纯函数、规划配置、控制器与硬件接口逐层解耦），所有节点接入前均需通过接口契约与回代校验。</p>
     <div class="note-list">
       <a class="note-item" href="11-six-axis-moveit-config.html" style="border-style:dashed;">
         <div class="note-info"><div class="note-title"><span style="color:var(--muted); margin-right:6px;">11</span>六轴 URDF/SRDF 与 MoveIt 配置</div><div class="note-desc">TCP、关节限制、自碰撞矩阵、planning group 与运动学/控制器配置的职责边界。</div></div>

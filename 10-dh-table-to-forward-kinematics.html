@@ -28,7 +28,7 @@
     .tip { background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--success); padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .warn { background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; padding: 12px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
     .derive { background: var(--card-sub); border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; margin: 14px 0; }
-        
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
   </style>
 </head>
 <body>
@@ -36,7 +36,7 @@
   <p class="muted"><a href="00-progress.html">学习进度</a> · <a href="09-dh-single-link-transform.html">笔记 09：单段 DH 变换</a> · <a href="04-planar-two-link-forward-kinematics.html">笔记 04：二维两连杆</a></p>
   <h1>笔记 10：从 DH 表的一行，到机械臂末端（连乘式 3.8 &amp; 五个标准系 §3.8）</h1>
   <div class="card key"><strong>DH 表不是另一种计算。</strong>它只是把每一小段 <span data-tex="{}^{i-1}T_i"></span> 所需的四个数按行记下来。读一行，得到一个局部变换；按连杆顺序把这些局部变换相乘，就是正运动学。</div>
-  <div class="card"><strong>这页的例子：</strong>一个平面两转动关节机械臂。两根关节轴都垂直屏幕，因此 <span data-tex="d_1=d_2=0,\alpha_1=\alpha_2=0"></span>；只有关节角 <span data-tex="q_1,q_2"></span> 变化，连杆长度 <span data-tex="L_1,L_2"></span> 固定。它正好把笔记 05 的二维两连杆，用 DH 的语言重新写一遍。</div>
+  <div class="card"><strong>这页的例子：</strong>一个平面两转动关节机械臂。两根关节轴都垂直屏幕，因此 <span data-tex="d_1=d_2=0,\alpha_1=\alpha_2=0"></span>；只有关节角 <span data-tex="q_1,q_2"></span> 变化，连杆长度 <span data-tex="L_1,L_2"></span> 固定。它正好把笔记 04 的二维两连杆，用 DH 的语言重新写一遍。</div>
 
   <h2>先看同一台机械臂</h2>
   <div class="workspace">
@@ -66,7 +66,7 @@
   <h2>第 1 行怎样变成第 1 个局部矩阵</h2>
   <div class="workspace">
     <section class="card">
-      <strong>把表中的四个格子逐个塞回笔记 10 的通用式</strong>
+      <strong>把表中的四个格子逐个塞回笔记 09 的通用式</strong>
       <p>第 1 行说的是 <span data-tex="\theta_1=q_1,d_1=0,a_1=L_1,\alpha_1=0"></span>，因此：</p>
       <span class="math-block" data-tex="{}^0T_1=R_z(\theta_1)T_z(d_1)T_x(a_1)R_x(\alpha_1)"></span>
       <span class="math-block" data-tex="=R_z(q_1)T_z(0)T_x(L_1)R_x(0)"></span>
@@ -76,10 +76,10 @@
     <section class="card">
       <strong>它和前面四篇笔记如何接上</strong>
       <ol>
-        <li><strong>笔记 04：</strong>看两根关节轴与连杆，确定这一行该填 <span data-tex="q_1,0,L_1,0"></span>。</li>
-        <li><strong>笔记 04：</strong>这一行四个数代入通用 <span data-tex="{}^{i-1}T_i"></span>，得到 <span data-tex="{}^0T_1"></span>。</li>
-        <li><strong>笔记 03：</strong>局部矩阵按中间坐标系能接上的规则连乘。</li>
-        <li><strong>笔记 04：</strong>从最终矩阵的第四列读出末端原点，正是两连杆末端位置。</li>
+        <li><strong>笔记 08（DH 建系）：</strong>看两根关节轴与连杆，确定这一行该填 <span data-tex="q_1,0,L_1,0"></span>。</li>
+        <li><strong>笔记 09（单节变换）：</strong>这一行四个数代入通用 <span data-tex="{}^{i-1}T_i"></span>，得到 <span data-tex="{}^0T_1"></span>。</li>
+        <li><strong>笔记 03（变换链）：</strong>局部矩阵按中间坐标系能接上的规则连乘。</li>
+        <li><strong>笔记 04（二维正解）：</strong>从最终矩阵的第四列读出末端原点，正是两连杆末端位置。</li>
       </ol>
     </section>
   </div>
