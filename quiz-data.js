@@ -59,6 +59,24 @@ const CRAIG_MODULES = {
     description: '实心圆柱惯性张量推导(Craig 6.1)、平行轴定理严格微积分证明、单关节动力学模型、重力前馈补偿',
     icon: '⚙️',
     color: '#ef4444'
+  },
+  'ros2_foundations': {
+    id: 'ros2_foundations',
+    title: 'ROS 2 核心底座与数字孪生 (Nodes, URDF & /joint_states)',
+    craigChapter: 'ROS2-00～03',
+    notes: ['ros2/00-wsl2-jazzy-setup.html', 'ros2/01-nodes-and-topics.html', 'ros2/02-urdf-and-arm-modeling.html', 'ros2/03-python-trajectory-control.html'],
+    description: 'WSL2+Jazzy 环境、节点/话题通信、colcon 与 setup.py 入口、URDF 两个 origin 区别、robot_state_publisher 三节点解耦流水线',
+    icon: '🧭',
+    color: '#14b8a6'
+  },
+  'ros2_3r_kinematics_traj': {
+    id: 'ros2_3r_kinematics_traj',
+    title: 'ROS 2 3R 逆解、笛卡尔直线与 RViz Marker (IK, Line & RViz)',
+    craigChapter: 'ROS2-04～07',
+    notes: ['ros2/04-3r-analytic-ik.html', 'ros2/05-ik-continuity-and-limits.html', 'ros2/06-cartesian-line-and-time-law.html', 'ros2/07-rviz-trajectory-markers.html'],
+    description: '3R 剖面降维 (r,h) 与双解、限位筛选与 q_prev 连续选支、关节插补 vs 笛卡尔直线、五次时间律与预扫描、双轨 Marker 与 /joint_states 冲突排错',
+    icon: '🦾',
+    color: '#ec4899'
   }
 };
 
@@ -1016,7 +1034,295 @@ const CRAIG_QUESTION_BANK = [
   "answer": 0,
   "explanation": "📖【Craig 原书出处】：第 6 章 §6.5 重力代换技巧 (P136)\n\n🔬【核心解析】：根据爱因斯坦等效原理，静止在重力场中与在无重力场中以 \\(1g\\) 向上加速在力学上 100% 等效！因此给基座初始线加速度赋予 \\(^0\\dot{\\boldsymbol{v}}_0 = [0, 0, +9.81]^T\\)，整套外推线加速度会自动叠加上重力惯性力，内推时即可完美计算出抗衡重力的静态力矩！",
   "refUrl": "27-recursive-newton-euler-dynamics.html"
-}
+},
+
+  // =========================================================================
+  // MODULE 7: ROS 2 核心底座与数字孪生 (ROS2-00 ~ 03)
+  // =========================================================================
+  {
+    id: 'ros2_fnd_01',
+    module: 'ros2_foundations',
+    type: 'single',
+    difficulty: 1,
+    score: 10,
+    title: '【ROS2-03 三节点解耦流水线】在你的 3R 机械臂数字孪生系统中，负责读取 URDF、订阅 /joint_states 并实时算出每个连杆空间位姿发布到 /tf 的核心系统节点是谁？',
+    options: [
+      'robot_state_publisher',
+      'joint_state_publisher_gui',
+      'rviz2',
+      'my_subscriber'
+    ],
+    answer: 0,
+    explanation: '🧭【核心架构记忆】：记住这条 ROS 2 黄金三节点流水线：\n[你的 Python 节点] ──(发角度到 /joint_states)──▶ [robot_state_publisher] ──(算正运动学发 /tf)──▶ [RViz2 3D 渲染]。\n其中 robot_state_publisher 就是专职“拿 URDF + 关节角算出所有连杆坐标变换”的桥梁。',
+    refUrl: 'ros2/03-python-trajectory-control.html'
+  },
+  {
+    id: 'ros2_fnd_02',
+    module: 'ros2_foundations',
+    type: 'single',
+    difficulty: 2,
+    score: 10,
+    title: '【ROS2-02 URDF 建模核心坑】手写 my_arm.urdf 时，<joint> 标签里的 <origin> 与 <visual> 标签里的 <origin> 有什么本质区别？',
+    options: [
+      '<joint> 的 <origin> 移动的是子连杆的坐标系与转轴位置（会真实改变正运动学）；<visual> 的 <origin> 只偏移几何体外观显示位置，不改变关节转轴',
+      '<visual> 的 <origin> 改变真实连杆长度与转轴，<joint> 的 <origin> 只改变外观颜色',
+      '两者作用完全等价，随便改哪一个都能调整机械臂连杆长度',
+      '两者都不参与 /tf 计算，只影响 RViz 背景网格大小'
+    ],
+    answer: 0,
+    explanation: '🔧【一句话记牢】：\n• <joint><origin> = 搬运“坐标系与转轴”（决定运动学真值，如 d=0.25 m、L1=0.50 m）；\n• <visual><origin> = 在当前连杆坐标系里把圆柱/方块“摆正对齐”（比如长 0.50 m 的圆柱中心在 0.25 m 处），它绝不改变转轴位置！',
+    refUrl: 'ros2/02-urdf-and-arm-modeling.html'
+  },
+  {
+    id: 'ros2_fnd_03',
+    module: 'ros2_foundations',
+    type: 'single',
+    difficulty: 1,
+    score: 10,
+    title: '【ROS2-03 构建与运行排错】你在 ~/ros2_ws/src/my_arm_motion/ 里新写了一个节点文件，直接敲 ros2 run my_arm_motion line_marker_node 却报错 "No executable found"，最应该检查哪两步？',
+    options: [
+      '检查 setup.py 的 entry_points["console_scripts"] 是否注册了入口，并回到 ~/ros2_ws 执行 colcon build 与 source install/setup.bash',
+      '只需要关掉 RViz2 重新打开即可自动识别新节点',
+      '必须把 Python 文件复制到 /opt/ros/jazzy/bin 目录下',
+      '需要重新安装 Ubuntu 和 ROS 2 Jazzy'
+    ],
+    answer: 0,
+    explanation: '📦【ROS 2 Python 包后勤流程】：\n写完新节点必须走三连：① 在 setup.py 的 console_scripts 里把命令名映射到 模块:main；② 回到 ~/ros2_ws 执行 colcon build --packages-select <包名>；③ 执行 source install/setup.bash 刷新当前终端环境变量。缺任何一步都会报找不到可执行文件。',
+    refUrl: 'ros2/03-python-trajectory-control.html'
+  },
+  {
+    id: 'ros2_fnd_04',
+    module: 'ros2_foundations',
+    type: 'multiple',
+    difficulty: 2,
+    score: 15,
+    title: '【不定项选择·ROS2-01/03 运维探针】当 RViz 里的机械臂一动不动时，下面哪些 ROS 2 CLI 探针命令与用途是正确的？',
+    options: [
+      'ros2 node list：检查你的发布节点和 robot_state_publisher 是否都在运行',
+      'ros2 topic info /joint_states -v：核对 /joint_states 话题上的发布者与订阅者数量及节点名',
+      'ros2 topic echo /joint_states --once：抓一帧真实消息，核对关节名和弧度值有没有发出来',
+      'ros2 run 不需要 source install/setup.bash 就能直接找到 ~/ros2_ws 里自己新建的包'
+    ],
+    answer: [0, 1, 2],
+    explanation: '🩺【排错三板斧】：A、B、C 全部正确，是日常排错最常用的三把听诊器（先看节点活没活、再看话题连没连上、最后看数据长啥样）。选项 D 错误：新开终端默认只知道系统包，必须 source ~/ros2_ws/install/setup.bash 才能识别你工作区里的自定义包。',
+    refUrl: 'ros2/01-nodes-and-topics.html'
+  },
+  {
+    id: 'ros2_fnd_05',
+    module: 'ros2_foundations',
+    type: 'multiple',
+    difficulty: 2,
+    score: 15,
+    title: '【不定项选择·ROS2-00/03 环境与红线】在 WSL2 (Ubuntu 24.04) + ROS 2 Jazzy 开发时，下列哪些工程判断是正确的？',
+    options: [
+      '若终端提示符前出现 Conda (base)，跑 ROS 2 编译或节点前应先执行 conda deactivate 退回系统 Python 3.12',
+      'ROS2-03 中直接往 /joint_states 发布角度只用于驱动 RViz 数字孪生，绝不是真实工业机械臂的通用控制命令接口',
+      '若代码里把关节名 joint1 拼错成 joint_1，robot_state_publisher 会自动模糊匹配修正',
+      '把纯运动学算法（my_arm_motion）与 URDF 建模（my_arm_description）拆成独立包，有利于单独测试与后续替换真机'
+    ],
+    answer: [0, 1, 3],
+    explanation: '🛡️【核心避坑与红线】：A、B、D 正确。C 错误：ROS 2 里的 joint 名称必须逐字符精确一致（joint1 ≠ joint_1），拼错一个下划线就会导致该关节在 RViz 里彻底失联不动。',
+    refUrl: 'ros2/00-wsl2-jazzy-setup.html'
+  },
+  {
+    id: 'ros2_fnd_06',
+    module: 'ros2_foundations',
+    type: 'tf',
+    difficulty: 1,
+    score: 5,
+    title: '【判断题·ROS2-02】robot_state_publisher 根据 URDF 和 /joint_states 自动完成的是正运动学（FK）并广播 /tf；它不会替你计算逆运动学（IK）或避障规划。',
+    answer: true,
+    explanation: '✅【正确】：robot_state_publisher 只负责“已知关节角 → 算各连杆坐标系位置（正运动学）”。想实现“已知目标点 → 反推关节角（逆运动学）”，必须由你自己在 my_arm_motion 或 MoveIt 中完成。',
+    refUrl: 'ros2/02-urdf-and-arm-modeling.html'
+  },
+  {
+    id: 'ros2_fnd_07',
+    module: 'ros2_foundations',
+    type: 'tf',
+    difficulty: 1,
+    score: 5,
+    title: '【判断题·ROS2-01】在 ROS 2 的话题（Topic）发布/订阅机制中，发布者节点必须在源码里写死订阅者节点的名字，否则消息发不出去。',
+    answer: false,
+    explanation: '❌【错误】：Topic 通信的核心优势就是“匿名解耦”——发布者只管往某个话题名（如 /joint_states）发标准类型的消息，不关心谁在听、有几个节点在听；订阅者也只认话题名和消息类型，不绑定具体发布者名字。',
+    refUrl: 'ros2/01-nodes-and-topics.html'
+  },
+  {
+    id: 'ros2_fnd_08',
+    module: 'ros2_foundations',
+    type: 'blank',
+    difficulty: 1,
+    score: 5,
+    title: '【ROS2-03 填空】在你的 3R 数字孪生流水线中，Python 节点以 50 Hz 发布三轴关节角（sensor_msgs/JointState）所用的标准话题名是 __________ 。',
+    answer: ['/joint_states', 'joint_states'],
+    explanation: '📡【解析】：标准话题名是 /joint_states，robot_state_publisher 默认订阅这个话题来更新机械臂所有活动关节的 /tf 变换。',
+    refUrl: 'ros2/03-python-trajectory-control.html'
+  },
+  {
+    id: 'ros2_fnd_09',
+    module: 'ros2_foundations',
+    type: 'blank',
+    difficulty: 1,
+    score: 5,
+    title: '【ROS2-01 填空】在 ROS 2 工作区根目录 ~/ros2_ws 下，用来构建和安装功能包的官方命令工具是 __________ （如：____ build --packages-select my_arm_motion）。',
+    answer: ['colcon', 'colcon build'],
+    explanation: '🔨【解析】：ROS 2 使用 colcon 作为工作区统一构建工具，常用局部编译命令为 colcon build --packages-select <包名>，编译完记得 source install/setup.bash。',
+    refUrl: 'ros2/01-nodes-and-topics.html'
+  },
+  {
+    id: 'ros2_fnd_10',
+    module: 'ros2_foundations',
+    type: 'calc',
+    difficulty: 2,
+    score: 20,
+    title: '【ROS2-02 URDF 几何核算题】回顾你 WSL2 里的 my_arm.urdf：底座 base_link 到腰关节 joint1 沿 +Z 偏移 0.05 m，joint1 到肩关节 joint2 沿 +Z 偏移 0.20 m，大臂长 L1 = 0.50 m，小臂长 L2 = 0.40 m。\n当三轴全在零位 \\(q_1 = q_2 = q_3 = 0\\)（大小臂竖直向上沿 +Z 伸直）时，末端 tool0 在 base_link 下的高度 \\(z\\) 是多少米？（请直接填写小数，单位 m）',
+    answer: '1.15',
+    explanation: '📏【零跳步核算】：\n1. 肩关节相对底座的高度 \\(d = 0.05 + 0.20 = 0.25\\text{ m}\\)；\n2. 零位 \\(q_2 = q_3 = 0\\) 时，两根连杆都竖直沿 \\(+Z\\) 向上，因此 \\(\\cos 0 = 1\\)；\n3. 代入正运动学高度公式：\\(z = d + L_1\\cos(0) + L_2\\cos(0) = 0.25 + 0.50 + 0.40 = \\mathbf{1.15\\text{ m}}\\)。\n记住这三个核心尺寸（\\(d=0.25, L_1=0.50, L_2=0.40\\)），后面 04/05/06/07 的代码全靠它们与 URDF 对齐！',
+    refUrl: 'ros2/02-urdf-and-arm-modeling.html'
+  },
+
+  // =========================================================================
+  // MODULE 8: ROS 2 3R 逆运动学、笛卡尔直线与 RViz Marker (ROS2-04 ~ 07)
+  // =========================================================================
+  {
+    id: 'ros2_3r_01',
+    module: 'ros2_3r_kinematics_traj',
+    type: 'single',
+    difficulty: 2,
+    score: 10,
+    title: '【ROS2-04 3R 解析 IK】给定 base_link 下的三维目标点 \\((x, y, z)\\)，为什么在求肩/肘角度前，必须先算 \\(r = \\sqrt{x^2+y^2}\\) 和 \\(h = z - d\\)（其中 \\(d=0.25\\text{ m}\\)）？',
+    options: [
+      '把三维问题降维到包含目标的肩部竖直剖面，并把高度零点从地面底座移到肩关节中心，才能直接套用两连杆余弦定理',
+      '因为腰部 joint1 不能转动，必须把 y 坐标删掉',
+      '因为 Python 的 math.acos 只能接收大于 0.25 的输入',
+      '为了让末端 tool0 的姿态角自动保持水平'
+    ],
+    answer: 0,
+    explanation: '🎯【几何直觉】：腰部 q1 = atan2(y, x) 先把机械臂转到对准目标的竖直平面；然后减去肩高 d = 0.25 m 得到相对肩关节的高度 h = z - d，剩下的就退化成你在主线第 4 章学过的“二维平面两连杆逆解”了！',
+    refUrl: 'ros2/04-3r-analytic-ik.html'
+  },
+  {
+    id: 'ros2_3r_02',
+    module: 'ros2_3r_kinematics_traj',
+    type: 'single',
+    difficulty: 2,
+    score: 10,
+    title: '【ROS2-06 笛卡尔直线核心】想让机械臂末端 tool0 在三维空间中沿着一条笔直的线段从 A 走到 B，正确的工程做法是：',
+    options: [
+      '先在笛卡尔空间按 \\(\\boldsymbol{P}(t)=\\boldsymbol{A}+s(t)(\\boldsymbol{B}-\\boldsymbol{A})\\) 生成每一帧末端目标点，再逐帧做 IK 与连续选支得到关节角序列 \\(\\boldsymbol{q}(t)\\)',
+      '先求起点关节角 \\(\\boldsymbol{q}_A\\) 和终点关节角 \\(\\boldsymbol{q}_B\\)，再对三个关节角做线性插值',
+      '让 joint1、joint2、joint3 各自按相同周期做正弦摆动',
+      '只转动腰关节 joint1，锁定肩和肘不动'
+    ],
+    answer: 0,
+    explanation: '📐【最重要分水岭】：关节是绕轴做圆弧运动的，所以对关节角做线性插值（选项 B）只能让角度数变直，末端在空间里走出来却是弯曲弧线！必须先在空间里把直线切成一帧帧三维点 P(t)，再逐帧反解出弯曲但协同配合的关节角 q(t)。',
+    refUrl: 'ros2/06-cartesian-line-and-time-law.html'
+  },
+  {
+    id: 'ros2_3r_03',
+    module: 'ros2_3r_kinematics_traj',
+    type: 'single',
+    difficulty: 2,
+    score: 10,
+    title: '【ROS2-07 RViz 排错高发坑】运行 line_marker_node 时，你发现 RViz 里的 3R 机械臂在两个姿态之间疯狂抽搐闪现，优先应该排查什么？',
+    options: [
+      '/joint_states 话题存在多个发布者同时抢发（例如没关掉 joint_state_publisher_gui 或正弦波节点），用 ros2 topic info /joint_states 核对 Publisher count 是否等于 1',
+      '五次多项式时间律系数 10、-15、6 精度不够',
+      'Marker 的透明度 alpha 设成了 0.55 导致闪烁',
+      'WSL2 的时钟频率太高导致机械臂抖动'
+    ],
+    answer: 0,
+    explanation: '🚨【实战血泪坑】：robot_state_publisher 只要收到 /joint_states 就会立刻更新 /tf。如果滑块 GUI（display.launch.py）或正弦波节点（control.launch.py）没关，又启动了 line_marker_node，两个节点就会轮流把机械臂拽向不同角度，造成剧烈抽搐！',
+    refUrl: 'ros2/07-rviz-trajectory-markers.html'
+  },
+  {
+    id: 'ros2_3r_04',
+    module: 'ros2_3r_kinematics_traj',
+    type: 'multiple',
+    difficulty: 3,
+    score: 15,
+    title: '【不定项选择·ROS2-04/05 逆解与选支】关于你写的 my_arm_motion/kinematics_3r.py，下列工程规则正确的有？',
+    options: [
+      '严格按顺序执行：几何可达判断 → 求两支候选 → 三轴 URDF 限位筛选 → 选离上一帧 q_prev 加权平方差最小的一支',
+      '超出关节限位的候选即使离 q_prev 更近也必须淘汰，绝不能硬裁剪（clamp）到边界角后冒充成功',
+      '把选中角度代入 forward_position 做 FK 回代验算，误差约 1e-16 m 说明解析 IK 与 FK 约定自洽',
+      '当目标刚好落在底座 Z 轴上（r ≈ 0）时，腰角 q1 物理上不唯一，应显式返回失败原因而不是随意编造角度'
+    ],
+    answer: [0, 1, 2, 3],
+    explanation: '✅【全对】：四条全是 kinematics_3r.py 里的黄金工程约束！记住：几何可达 ≠ 限位合法 ≠ 连续不翻肘，三道门缺一不可。',
+    refUrl: 'ros2/05-ik-continuity-and-limits.html'
+  },
+  {
+    id: 'ros2_3r_05',
+    module: 'ros2_3r_kinematics_traj',
+    type: 'multiple',
+    difficulty: 2,
+    score: 15,
+    title: '【不定项选择·ROS2-07 RViz 轨迹 Marker】为了真正证明机械臂末端走了目标直线或正方形，RViz Marker 设计应满足哪些硬规则？',
+    options: [
+      '蓝线（目标 P(t)）、绿线（FK 实际位置）和粉球（当前点）全部统一绑定在 frame_id="base_link"',
+      '绿线的点必须把本帧发出的关节角重新送进 forward_position(*q) 独立算出，不能直接复制目标点冒充',
+      '每条线复用同一个 (ns, id) 的 LINE_STRIP 持续覆写，并限制 MAX_POINTS 长度与循环清线，避免内存和网络越跑越卡',
+      '只需要在蓝线里画出正方形，就能证明机械臂关节角与轨迹链路完全正确'
+    ],
+    answer: [0, 1, 2],
+    explanation: '🔍【视觉证据原则】：A、B、C 正确。D 是最危险的错觉——蓝线只是你“想让它走的路”，只有把实际发出去的关节角经 FK 回算画出的绿线也紧贴蓝带、且机械臂 tool0 紧跟粉球，才能证明整条链路无误。',
+    refUrl: 'ros2/07-rviz-trajectory-markers.html'
+  },
+  {
+    id: 'ros2_3r_06',
+    module: 'ros2_3r_kinematics_traj',
+    type: 'tf',
+    difficulty: 1,
+    score: 5,
+    title: '【判断题·ROS2-06】把匀速进度 \\(s_1(t) = t/T\\) 换成五次时间律 \\(s(u) = 10u^3 - 15u^4 + 6u^5\\)，只改变末端沿直线起步、巡航与刹车的快慢节奏，不会把三维直线变弯。',
+    answer: true,
+    explanation: '✅【正确】：x、y、z 三个坐标始终乘以同一个标量进度 s(u)，所以空间点永远落在 A 到 B 的直线段上。时间律只管“什么时候走到几成（快慢节奏）”，不改变几何形状。',
+    refUrl: 'ros2/06-cartesian-line-and-time-law.html'
+  },
+  {
+    id: 'ros2_3r_07',
+    module: 'ros2_3r_kinematics_traj',
+    type: 'tf',
+    difficulty: 2,
+    score: 5,
+    title: '【判断题·ROS2-06】只要直线起点 A 和终点 B 各自都能解出合法的 IK 关节角，就说明整段直线中间每一帧都一定可达且不超限位，可以直接启动发送。',
+    answer: false,
+    explanation: '❌【错误】：两点连成的直线完全可能中途穿过底座附近的不可达空心区（如 r ≈ 0）或触发肘部/肩部关节限位（比如之前验算正方形 x=0.26 m 时中途 q3 就会超 2.00 rad）！因此必须在启动运动前做完 plan_cartesian_line 整段预扫描。',
+    refUrl: 'ros2/06-cartesian-line-and-time-law.html'
+  },
+  {
+    id: 'ros2_3r_08',
+    module: 'ros2_3r_kinematics_traj',
+    type: 'blank',
+    difficulty: 1,
+    score: 5,
+    title: '【ROS2-06 填空】使用五次时间律 \\(s(u) = 10u^3 - 15u^4 + 6u^5\\)（其中 \\(u=t/T\\)）规划直线时，在起点 \\(u=0\\) 与终点 \\(u=1\\) 瞬间，末端线速度与线加速度的期望值均为 __________ （填数字）。',
+    answer: ['0', '0.0', '零'],
+    explanation: '🚦【解析】：五次多项式正是为同时满足 6 个边界条件（起止位置 0/1、起止速度 0/0、起止加速度 0/0）而唯一解出的，避免电机起步和刹车瞬间猛烈冲击。',
+    refUrl: 'ros2/06-cartesian-line-and-time-law.html'
+  },
+  {
+    id: 'ros2_3r_09',
+    module: 'ros2_3r_kinematics_traj',
+    type: 'blank',
+    difficulty: 1,
+    score: 5,
+    title: '【ROS2-07 填空】在你的 3R 工程链路中，目标坐标 P(t)、FK 回代坐标以及 RViz 轨迹 Marker 的 header.frame_id 都统一约定在底座坐标系 __________ 下表达。',
+    answer: ['base_link'],
+    explanation: '🧭【解析】：所有坐标必须统一在 base_link（与 RViz 的 Fixed Frame 一致）下计算和绘制，才能消除坐标系错位带来的视觉假象。',
+    refUrl: 'ros2/07-rviz-trajectory-markers.html'
+  },
+  {
+    id: 'ros2_3r_10',
+    module: 'ros2_3r_kinematics_traj',
+    type: 'calc',
+    difficulty: 2,
+    score: 20,
+    title: '【ROS2-06 五次时间律手算题】已知笛卡尔直线起点 \\(\\boldsymbol{A} = (0.50, 0.00, 0.65)\\text{ m}\\)、终点 \\(\\boldsymbol{B} = (0.40, 0.30, 0.75)\\text{ m}\\)，总时长 \\(T = 3.0\\text{ s}\\)，采用五次时间律 \\(s(u) = 10u^3 - 15u^4 + 6u^5\\)。\n求中点时刻 \\(t = 1.50\\text{ s}\\) 时，末端目标坐标 \\(\\boldsymbol{P}(1.50)\\) 的 y 分量是多少米？（填写小数，单位 m）',
+    answer: '0.15',
+    explanation: '🧮【三步手算（和代码每一帧完全一样）】：\n1. 先算时间比例：\\(u = t / T = 1.50 / 3.0 = 0.5\\)；\n2. 代入五次时间律算路程比例：\\(s(0.5) = 10(0.5)^3 - 15(0.5)^4 + 6(0.5)^5 = 1.25 - 0.9375 + 0.1875 = 0.50\\)（对称中点恰好走到 50%）；\n3. 代入直线公式求 y 分量：\\(y(1.50) = y_A + s(0.5)(y_B - y_A) = 0.00 + 0.50 \\times (0.30 - 0.00) = \\mathbf{0.15\\text{ m}}\\)。\n💡 顺带复习总时长 T 怎么定：五次时间律在中点 \\(u=0.5\\) 速度最快，峰速是平均速度的 1.875 倍，因此要限制末端最高线速度不超过 \\(v_{\\max}\\) 时，需取 \\(T \\ge 1.875 L / v_{\\max}\\)。',
+    refUrl: 'ros2/06-cartesian-line-and-time-law.html'
+  }
 ];
 
 if (typeof window !== 'undefined') {

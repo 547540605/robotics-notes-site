@@ -22,19 +22,19 @@
   const safeStorage = {
     getItem(k) {
       if (typeof localStorage !== 'undefined') {
-        try { return safeStorage.getItem(k); } catch (e) { return memStore[k] || null; }
+        try { return localStorage.getItem(k); } catch (e) { return memStore[k] || null; }
       }
       return memStore[k] || null;
     },
     setItem(k, v) {
       if (typeof localStorage !== 'undefined') {
-        try { safeStorage.setItem(k, v); return; } catch (e) {}
+        try { localStorage.setItem(k, v); return; } catch (e) {}
       }
       memStore[k] = String(v);
     },
     removeItem(k) {
       if (typeof localStorage !== 'undefined') {
-        try { safeStorage.removeItem(k); return; } catch (e) {}
+        try { localStorage.removeItem(k); return; } catch (e) {}
       }
       delete memStore[k];
     }

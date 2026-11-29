@@ -210,6 +210,12 @@
         <small style="color:var(--muted);">从通信中间件到 URDF 数字孪生，从 Python 轨迹驱动到 MoveIt 2 运动规划 · 理论与工业实战全贯通</small>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="../quiz-center.html#exams" class="btn-action" style="background:#a855f7; font-size:0.9rem;">
+          🏆 ROS 2 实战考核 (20 题)
+        </a>
+        <a href="../quiz-center.html#practice" class="btn-action" style="background:#0284c7; font-size:0.9rem;">
+          📖 自由刷题复习
+        </a>
         <a href="../00-progress.html" class="btn-action" style="background:#334155; font-size:0.9rem;">
           🧭 返回理论总看板
         </a>
@@ -341,45 +347,45 @@
 
     <div class="note-list">
       <!-- 04 -->
-      <a href="04-3r-analytic-ik.html" class="note-item" style="border-color:var(--amber);">
+      <a href="04-3r-analytic-ik.html" class="note-item" style="border-color:var(--green);">
         <div class="note-info">
           <div class="note-title">
-            <span style="color:var(--warn); margin-right:6px;">04</span>
+            <span style="color:var(--success); margin-right:6px;">04</span>
             3R 单点解析 IK：目标位置、双解、限位与 FK 回代
           </div>
           <div class="note-desc">
             从 URDF 的 d、L1、L2 出发；输入 $(x,y,z)$，输出合法 $[q_1,q_2,q_3]$。先确认单点正确，绝不把路径和解算混在一起。
           </div>
         </div>
-        <span class="badge badge-amber">当前起点</span>
+        <span class="badge badge-green">纯函数已完成</span>
       </a>
 
       <!-- 05 -->
-      <a href="05-ik-continuity-and-limits.html" class="note-item" style="border-color:var(--amber);">
+      <a href="05-ik-continuity-and-limits.html" class="note-item" style="border-color:var(--green);">
         <div class="note-info">
           <div class="note-title">
-            <span style="color:var(--muted); margin-right:6px;">05</span>
+            <span style="color:var(--success); margin-right:6px;">05</span>
             IK 工程化：连续选支、关节角 wrap 与工作空间边界
           </div>
           <div class="note-desc">
             把“同一点有两组解”变成连续路径中不翻肘的选择规则，并区分几何可达与受关节限位约束后的可执行。
           </div>
         </div>
-        <span class="badge badge-amber">开始学习</span>
+        <span class="badge badge-green">纯函数已完成</span>
       </a>
 
       <!-- 06 -->
       <a href="06-cartesian-line-and-time-law.html" class="note-item" style="border-color:var(--amber);">
         <div class="note-info">
           <div class="note-title">
-            <span style="color:var(--muted); margin-right:6px;">06</span>
+            <span style="color:var(--warn); margin-right:6px;">06</span>
             笛卡尔直线与五次时间律：平稳生成目标点列
           </div>
           <div class="note-desc">
             以 $P(t)=A+s(t)(B-A)$ 生成直线，每一帧调用 IK；理解“关节曲线”与“末端直线”不是同一回事。
           </div>
         </div>
-        <span class="badge badge-amber">开始学习</span>
+        <span class="badge badge-amber">当前起点</span>
       </a>
 
       <!-- 07 -->

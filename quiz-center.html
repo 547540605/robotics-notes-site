@@ -332,11 +332,12 @@
   <!-- 顶部门面 Header -->
   <header class="top-header">
     <div class="header-title">
-      <h1>🏆 Craig 机器人学题库与智能考核中心</h1>
-      <small>对齐 Craig《机器人学导论》(第4版) · 动态组卷 · 随时中断与无缝续考 · 每日三题</small>
+      <h1>🏆 机器人学与 ROS 2 智能考核中心</h1>
+      <small>覆盖 Craig《机器人学导论》与 ROS 2 工程实战 · 动态组卷 · 随时中断与无缝续考 · 每日三题</small>
     </div>
     <div class="header-actions">
-      <a href="00-progress.html" class="btn-nav">🧭 全书总看板</a>
+      <a href="00-progress.html" class="btn-nav">🧭 理论总看板</a>
+      <a href="ros2/00-progress.html" class="btn-nav">🤖 ROS 2 看板</a>
       <a href="index.html" class="btn-nav">📚 目录阅读</a>
     </div>
   </header>
@@ -371,14 +372,14 @@
     <!-- 1. 考核大厅视图 (Lobby View) -->
     <div id="view-exam-lobby">
       <div style="margin-bottom:16px;">
-        <h3 style="margin:0 0 6px 0; color:#fff;">🎯 选择 Craig 原书章节模块发起考核</h3>
+        <h3 style="margin:0 0 6px 0; color:#fff;">🎯 选择理论章节或 ROS 2 实战模块发起考核</h3>
         <p style="margin:0; color:var(--muted); font-size:0.88rem;">
-          每次考核从专属题库中<strong>标准 100 分考卷（3单选+2不定项+2判断+2填空+1手算，共 10 题）</strong>，涵盖单选、不定项多选、填空与手算推导。支持<strong>随时中断，自动保存，隔天无缝续考</strong>！
+          每次考核从专属题库抽取<strong>标准 100 分考卷（3单选+2不定项+2判断+2填空+1手算，共 10 题）</strong>，覆盖 Craig 理论核心与 ROS 2 工程实战。支持<strong>随时中断，自动保存，隔天无缝续考</strong>！
         </p>
       </div>
 
       <div class="grid-2" id="modules-list-container">
-        <!-- 动态生成 6 大模块卡片 -->
+        <!-- 动态生成全部模块卡片 -->
       </div>
     </div>
 
@@ -477,7 +478,7 @@
         <div>
           <label style="font-size:0.84rem; color:var(--muted);">选择章节模块：</label>
           <select id="sel-practice-module" class="btn-secondary" style="padding:6px 10px; font-size:0.86rem;">
-            <option value="">全部模块 (全书 64 题)</option>
+            <option value="">全部模块</option>
           </select>
         </div>
         <div>
@@ -671,6 +672,7 @@
 
         const card = document.createElement('div');
         card.className = 'module-card';
+        card.style.borderLeft = `4px solid ${mod.color || 'var(--primary)'}`;
         card.innerHTML = `
           <div>
             <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
@@ -1296,11 +1298,12 @@
 
     function populatePracticeModuleSelect() {
       const sel = document.getElementById('sel-practice-module');
-      sel.innerHTML = '<option value="">全部章节模块 (全书 60 题)</option>';
+      sel.innerHTML = `<option value="">全部章节模块 (共 ${CRAIG_QUESTION_BANK.length} 题)</option>`;
       Object.values(CRAIG_MODULES).forEach(mod => {
+        const count = CRAIG_QUESTION_BANK.filter(q => q.module === mod.id).length;
         const opt = document.createElement('option');
         opt.value = mod.id;
-        opt.textContent = `${mod.craigChapter} ${mod.title}`;
+        opt.textContent = `${mod.craigChapter} ${mod.title} (${count}题)`;
         sel.appendChild(opt);
       });
     }
