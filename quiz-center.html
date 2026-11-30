@@ -973,6 +973,25 @@
       updateErrorBadge();
     }
 
+    function formatAnswerDisplay(q, val) {
+      if (val === undefined || val === null || val === '') return '未作答';
+      if (q.type === 'tf') return val === true || val === 'true' ? '正确' : '错误';
+      if (q.type === 'single') {
+        const idx = Number(val);
+        return Number.isInteger(idx) && idx >= 0 ? String.fromCharCode(65 + idx) : String(val);
+      }
+      if (q.type === 'multiple') {
+        const arr = Array.isArray(val) ? val : [val];
+        if (arr.length === 0) return '未作答';
+        return arr.map(v => {
+          const idx = Number(v);
+          return Number.isInteger(idx) && idx >= 0 ? String.fromCharCode(65 + idx) : String(v);
+        }).join('、');
+      }
+      if (Array.isArray(val)) return val.join(' 或 ');
+      return String(val);
+    }
+
     function renderReportBreakdown(results) {
       const container = document.getElementById('report-breakdown-list');
       const onlyErrors = document.getElementById('chk-only-errors').checked;
@@ -1000,7 +1019,8 @@
           </div>
           <div style="font-size:0.98rem; font-weight:600; margin-bottom:12px;">${item.question.title}</div>
           <div style="font-size:0.88rem; margin-bottom:8px;">
-            <span style="color:var(--muted);">您的作答：</span> <code style="color:${isPassed ? 'var(--success)' : 'var(--danger)'};">${JSON.stringify(item.userAnswer !== undefined ? item.userAnswer : '未作答')}</code>
+            <span style="color:var(--muted);">您的作答：</span> <code style="color:${isPassed ? 'var(--success)' : 'var(--danger)'};">${formatAnswerDisplay(item.question, item.userAnswer)}</code>
+            <span style="color:var(--muted); margin-left:14px;">标准答案：</span> <code style="color:var(--primary);">${formatAnswerDisplay(item.question, item.question.answer)}</code>
           </div>
           <details class="explanation-box" open>
             <summary>📖 查看零跳步推导解析与标准答案</summary>
@@ -1398,7 +1418,7 @@
                 <span class="badge ${isCorrect ? 'badge-green' : (isPartial ? 'badge-purple' : 'badge-red')}">+${grade.earnedScore} / ${grade.maxScore} 分</span>
               </div>
               <div style="font-size:0.86rem; color:var(--muted); margin-bottom:8px;">
-                标准答案：<strong style="color:var(--primary);">${JSON.stringify(q.type === 'tf' ? (q.answer ? '正确' : '错误') : q.answer)}</strong>
+                标准答案：<strong style="color:var(--primary);">${formatAnswerDisplay(q, q.answer)}</strong>
               </div>
               <details class="explanation-box" open>
                 <summary>📖 展开查看零跳步微积分推导与解析</summary>

@@ -519,9 +519,9 @@ const CRAIG_QUESTION_BANK = [
     type: 'tf',
     difficulty: 2,
     score: 5,
-    title: '【判断题·Craig 原书 §4.4】在编写逆运动学代码时，必须使用 `atan2(y, x)` 代替 `atan(y/x)`，以防止在 \\(x = 0\\) 时程序除零崩溃并正确分辨 \\([-\\pi, \\pi]\\) 四象限。',
+    title: '【判断题·Craig 原书 §4.4】在编写逆运动学代码时，必须使用 <code>atan2(y, x)</code> 代替 <code>atan(y/x)</code>，以防止在 \\(x = 0\\) 时程序除零崩溃并正确分辨 \\([-\\pi, \\pi]\\) 四象限。',
     answer: true,
-    explanation: '📖【Craig 原书出处】：第 4 章 §4.4 atan2 函数的重要性 (P86)\n\n🔬【核心解析】：正确。`atan(y/x)` 无法区分象限（如 (-1,-1) 与 (1,1) 的比值相同），且当 \\(x=0\\) 时会发生除零致命错误；`atan2(y, x)` 是机器人学运动学计算的必备函数。',
+    explanation: '📖【Craig 原书出处】：第 4 章 §4.4 atan2 函数的重要性 (P86)\n\n🔬【核心解析】：正确。<code>atan(y/x)</code> 无法区分象限（如 (-1,-1) 与 (1,1) 的比值相同），且当 \\(x=0\\) 时会发生除零致命错误；<code>atan2(y, x)</code> 是机器人学运动学计算的必备函数。',
     refUrl: '12-planar-two-link-inverse-kinematics.html'
   },
   {
@@ -730,7 +730,7 @@ const CRAIG_QUESTION_BANK = [
       '\\({}^{i+1} \\omega_{i+1} = {}^{i+1}_i R \\, {}^i \\omega_i\\)'
     ],
     answer: 0,
-    explanation: '📖【Craig 原书出处】：第 5 章 §5.8 向外速度递推公式 (P114-P116)\n\n🔬【核心解析】：连杆 \\(i+1\\) 的绝对角速度等于上一连杆角速度投影变换到当前系（\\({}^{i+1}_i R \, {}^i \omega_i\\)）加上关节 \\(i+1\\) 自身绕 \\(z_{i+1}\\) 轴旋转的相对角速度。',
+    explanation: '📖【Craig 原书出处】：第 5 章 §5.8 向外速度递推公式 (P114-P116)\n\n🔬【核心解析】：连杆 \\(i+1\\) 的绝对角速度等于上一连杆角速度投影变换到当前系（\\({}^{i+1}_i R \\, {}^i \\omega_i\\)）加上关节 \\(i+1\\) 自身绕 \\(z_{i+1}\\) 轴旋转的相对角速度。',
     refUrl: '22-velocity-propagation.html'
   },
   {
@@ -747,7 +747,7 @@ const CRAIG_QUESTION_BANK = [
       '末端执行器的绝对线速度'
     ],
     answer: 0,
-    explanation: '📖【Craig 原书出处】：第 5 章 §5.8 刚体两点速度关系 (P114-P115)\n\n🔬【核心解析】：根据刚体运动学，刚体上任意两点的线速度关系为 \\(v_B = v_A + \omega \times p_{B/A}\\)，叉乘项正是回转角速度在偏置位移处诱导出的线速度增量。',
+    explanation: '📖【Craig 原书出处】：第 5 章 §5.8 刚体两点速度关系 (P114-P115)\n\n🔬【核心解析】：根据刚体运动学，刚体上任意两点的线速度关系为 \\(v_B = v_A + \\omega \\times p_{B/A}\\)，叉乘项正是回转角速度在偏置位移处诱导出的线速度增量。',
     refUrl: '22-velocity-propagation.html'
   },
   {
@@ -764,7 +764,7 @@ const CRAIG_QUESTION_BANK = [
       '任何矢量在动坐标系中求导与在定坐标系中求导结果永远完全相同'
     ],
     answer: [0, 1, 2],
-    explanation: '📖【Craig 原书出处】：第 5 章 §5.8 动坐标系微分与输运公式 (P115) 及 附录 B (P370)\n\n🔬【核心解析】：选项 A、B、C 正确。选项 D 错误：由于动坐标系自身的旋转，必须补偿 \\(\omega \times v\\) 输运旋转分量。',
+    explanation: '📖【Craig 原书出处】：第 5 章 §5.8 动坐标系微分与输运公式 (P115) 及 附录 B (P370)\n\n🔬【核心解析】：选项 A、B、C 正确。选项 D 错误：由于动坐标系自身的旋转，必须补偿 \\(\\omega \\times v\\) 输运旋转分量。',
     refUrl: 'ref-velocity-derivative-vs-projection.html'
   },
   {
@@ -951,9 +951,9 @@ const CRAIG_QUESTION_BANK = [
     type: 'tf',
     difficulty: 2,
     score: 5,
-    title: '【判断题·Craig 原书 §6.4】一根质量为 \\(m\\)、长度为 \\(L\\) 的均匀细长杆，绕其一端端点旋转时的转动惯量 \\(I_{\\text{端点}} = \\frac{1}{3} m L^2\\)，正好是其绕质心轴转动惯量 \\(I_c = \\frac{1}{12} m L^2\\) 的 4 倍。',
+    title: '【判断题·Craig 原书 §6.4】一根质量为 \\(m\\)、长度为 \\(L\\) 的均匀细长杆，绕其一端端点旋转时的转动惯量 \\(I_{\\text{end}} = \\frac{1}{3} m L^2\\)，正好是其绕质心轴转动惯量 \\(I_c = \\frac{1}{12} m L^2\\) 的 4 倍。',
     answer: true,
-    explanation: '📖【Craig 原书出处】：第 6 章 §6.4 细杆转动惯量对比 (P133)\n\n🔬【核心解析】：正确。\\(\\frac{1/3}{1/12} = 4\\)。由平行轴定理 \\(I_{\\text{端点}} = I_c + m (\\frac{L}{2})^2 = \\frac{1}{12}mL^2 + \\frac{1}{4}mL^2 = \\frac{4}{12}mL^2 = \\frac{1}{3}mL^2\\)。',
+    explanation: '📖【Craig 原书出处】：第 6 章 §6.4 细杆转动惯量对比 (P133)\n\n🔬【核心解析】：正确。\\(\\frac{1/3}{1/12} = 4\\)。由平行轴定理，绕端点的转动惯量 \\(I_{\\text{end}} = I_c + m (\\frac{L}{2})^2 = \\frac{1}{12}mL^2 + \\frac{1}{4}mL^2 = \\frac{4}{12}mL^2 = \\frac{1}{3}mL^2\\)。',
     refUrl: 'ref-dynamics-foundations-force-torque-inertia.html'
   },
   {
