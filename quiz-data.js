@@ -1062,15 +1062,15 @@ const CRAIG_QUESTION_BANK = [
     type: 'single',
     difficulty: 2,
     score: 10,
-    title: '【ROS2-02 URDF 建模核心坑】手写 my_arm.urdf 时，<joint> 标签里的 <origin> 与 <visual> 标签里的 <origin> 有什么本质区别？',
+    title: '【ROS2-02 URDF 建模核心坑】手写 my_arm.urdf 时，<code>&lt;joint&gt;</code> 标签里的 <code>&lt;origin&gt;</code> 与 <code>&lt;visual&gt;</code> 标签里的 <code>&lt;origin&gt;</code> 有什么本质区别？',
     options: [
-      '<joint> 的 <origin> 移动的是子连杆的坐标系与转轴位置（会真实改变正运动学）；<visual> 的 <origin> 只偏移几何体外观显示位置，不改变关节转轴',
-      '<visual> 的 <origin> 改变真实连杆长度与转轴，<joint> 的 <origin> 只改变外观颜色',
+      '<code>&lt;joint&gt;</code> 的 <code>&lt;origin&gt;</code> 移动的是子连杆的坐标系与转轴位置（会真实改变正运动学）；<code>&lt;visual&gt;</code> 的 <code>&lt;origin&gt;</code> 只偏移几何体外观显示位置，不改变关节转轴',
+      '<code>&lt;visual&gt;</code> 的 <code>&lt;origin&gt;</code> 改变真实连杆长度与转轴，<code>&lt;joint&gt;</code> 的 <code>&lt;origin&gt;</code> 只改变外观颜色',
       '两者作用完全等价，随便改哪一个都能调整机械臂连杆长度',
       '两者都不参与 /tf 计算，只影响 RViz 背景网格大小'
     ],
     answer: 0,
-    explanation: '🔧【一句话记牢】：\n• <joint><origin> = 搬运“坐标系与转轴”（决定运动学真值，如 d=0.25 m、L1=0.50 m）；\n• <visual><origin> = 在当前连杆坐标系里把圆柱/方块“摆正对齐”（比如长 0.50 m 的圆柱中心在 0.25 m 处），它绝不改变转轴位置！',
+    explanation: '🔧【一句话记牢】：\n• <code>&lt;joint&gt;&lt;origin&gt;</code> = 搬运“坐标系与转轴”（决定运动学真值，如 d=0.25 m、L1=0.50 m）；\n• <code>&lt;visual&gt;&lt;origin&gt;</code> = 在当前连杆坐标系里把圆柱/方块“摆正对齐”（比如长 0.50 m 的圆柱中心在 0.25 m 处），它绝不改变转轴位置！',
     refUrl: 'ros2/02-urdf-and-arm-modeling.html'
   },
   {
@@ -1087,7 +1087,7 @@ const CRAIG_QUESTION_BANK = [
       '需要重新安装 Ubuntu 和 ROS 2 Jazzy'
     ],
     answer: 0,
-    explanation: '📦【ROS 2 Python 包后勤流程】：\n写完新节点必须走三连：① 在 setup.py 的 console_scripts 里把命令名映射到 模块:main；② 回到 ~/ros2_ws 执行 colcon build --packages-select <包名>；③ 执行 source install/setup.bash 刷新当前终端环境变量。缺任何一步都会报找不到可执行文件。',
+    explanation: '📦【ROS 2 Python 包后勤流程】：\n写完新节点必须走三连：① 在 setup.py 的 console_scripts 里把命令名映射到 模块:main；② 回到 ~/ros2_ws 执行 <code>colcon build --packages-select &lt;包名&gt;</code>；③ 执行 <code>source install/setup.bash</code> 刷新当前终端环境变量。缺任何一步都会报找不到可执行文件。',
     refUrl: 'ros2/03-python-trajectory-control.html'
   },
   {
@@ -1165,7 +1165,7 @@ const CRAIG_QUESTION_BANK = [
     score: 5,
     title: '【ROS2-01 填空】在 ROS 2 工作区根目录 ~/ros2_ws 下，用来构建和安装功能包的官方命令工具是 __________ （如：____ build --packages-select my_arm_motion）。',
     answer: ['colcon', 'colcon build'],
-    explanation: '🔨【解析】：ROS 2 使用 colcon 作为工作区统一构建工具，常用局部编译命令为 colcon build --packages-select <包名>，编译完记得 source install/setup.bash。',
+    explanation: '🔨【解析】：ROS 2 使用 colcon 作为工作区统一构建工具，常用局部编译命令为 <code>colcon build --packages-select &lt;包名&gt;</code>，编译完记得 <code>source install/setup.bash</code>。',
     refUrl: 'ros2/01-nodes-and-topics.html'
   },
   {
