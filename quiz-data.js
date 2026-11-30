@@ -1070,7 +1070,7 @@ const CRAIG_QUESTION_BANK = [
       '两者都不参与 /tf 计算，只影响 RViz 背景网格大小'
     ],
     answer: 0,
-    explanation: '🔧【一句话记牢】：\n• <code>&lt;joint&gt;&lt;origin&gt;</code> = 搬运“坐标系与转轴”（决定运动学真值，如 d=0.25 m、L1=0.50 m）；\n• <code>&lt;visual&gt;&lt;origin&gt;</code> = 在当前连杆坐标系里把圆柱/方块“摆正对齐”（比如长 0.50 m 的圆柱中心在 0.25 m 处），它绝不改变转轴位置！',
+    explanation: '🔧【一句话记牢】：\n• <code>&lt;joint&gt;&lt;origin&gt;</code> = 搬运“坐标系与转轴”（决定运动学真值，如 d=0.25 m、L1=0.50 m）；\n• <code>&lt;visual&gt;&lt;origin&gt;</code> = 在当前连杆坐标系里把圆柱/方块“摆正对齐”（比如长 0.50 m 的圆柱中心在 0.25 m 处），它绝不改变转轴位置！\n\n🧪 <strong>强烈推荐亲手验证：</strong><a href="ros2/lab-02-urdf-origin-ab.html" target="_blank">打开 Lab 02：画皮 vs 骨架交互对照实验（网页滑块 + WSL2 5分钟实操） ↗</a>',
     refUrl: 'ros2/02-urdf-and-arm-modeling.html'
   },
   {

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>控制理论板块 · 规划蓝图与跨板块接口</title>
+  <style>
+    :root{
+      --bg:#070b15;--card:#10192b;--card2:#0b1222;--line:#26354d;
+      --fg:#eef5ff;--muted:#9aaac0;--blue:#38bdf8;--green:#34d399;
+      --amber:#fbbf24;--purple:#a78bfa
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.72 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+    main{max-width:1040px;margin:auto;padding:28px 20px 72px}
+    a{color:var(--blue);text-decoration:none}
+    a:hover{text-decoration:underline}
+    h1,h2,h3{line-height:1.3}
+    h1{margin:.3rem 0 .5rem;font-size:clamp(1.65rem,4vw,2.25rem)}
+    h2{margin-top:2.4rem;border-bottom:1px solid var(--line);padding-bottom:.45rem}
+    .crumb,.small{color:var(--muted);font-size:.9rem}
+    .hero{
+      background:linear-gradient(135deg,rgba(167,139,250,.18),rgba(56,189,248,.12));
+      border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:16px 0 24px
+    }
+    .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:700}
+    .pill.purple{background:rgba(167,139,250,.2);color:var(--purple)}
+    .pill.green{background:rgba(52,211,153,.18);color:var(--green)}
+    .pill.amber{background:rgba(251,191,36,.18);color:var(--amber)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+    .card.bridge{border-left:4px solid var(--green)}
+    .card.plan{border-left:4px solid var(--purple)}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+    th{color:var(--blue);white-space:nowrap}
+    @media(max-width:740px){main{padding:20px 14px}.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<main>
+  <p class="crumb">
+    <a href="../00-progress.html">📐 机器人学总看板</a> ·
+    <a href="../ros2/00-progress.html">🤖 ROS 2 实战看板</a> ·
+    <a href="../force-control-and-compliant-assembly/index.html">⚖️ 力控与柔顺装配</a>
+  </p>
+
+  <section class="hero">
+    <span class="pill purple">🎛️ 板块预留 · 诚实标注：待正式展开</span>
+    <h1>控制理论板块：从拉氏变换与频域到机械臂伺服闭环</h1>
+    <p class="small" style="color:#cbd5e1;margin:8px 0 0">
+      本板块专门沉淀与机器人运控直接耦合的<strong>经典控制与现代控制理论</strong>（传递函数、极点阻尼、Bode 稳定裕度、状态空间与最优控制）。当前处于规划阶段，暂不虚标已完成课程；下方先钉死它与现有三大板块的双向接口。
+    </p>
+  </section>
+
+  <h2>一、为什么控制理论需要与机器人学、ROS 2 双向互联？</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>控制理论核心主题（待建）</th><th>直接解释的机器人学理论页（已上线）</th><th>直接落地的 ROS 2 / 力控工程</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>01. 一阶/二阶系统、阻尼比与超调</strong></td>
+          <td><a href="../34-pid-position-control.html">笔记 34：单关节 PD/PID 闭环</a></td>
+          <td><a href="../ros2/13-ros2-control-and-fake-hardware.html">ROS2-13：轨迹控制器跟踪与容差</a></td>
+        </tr>
+        <tr>
+          <td><strong>02. PID 整定、稳态误差与抗积分饱和</strong></td>
+          <td><a href="../34-pid-position-control.html">笔记 34</a> · <a href="../39-servo-cascade-and-limits.html">笔记 39：伺服三环与限幅</a></td>
+          <td><a href="../force-control-and-compliant-assembly/PI-Force-Control-Simulation.html">独立 PI 力控制仿真</a></td>
+        </tr>
+        <tr>
+          <td><strong>03. 频域分析：Bode 图、带宽与相位裕度</strong></td>
+          <td><a href="../34-pid-position-control.html#craig-ch9-capsules">Craig §9.7 结构谐振与带宽上限</a></td>
+          <td><a href="../ros2/18-dynamics-trajectory-and-compliance.html">ROS2-18：控制带宽与滤波延迟</a></td>
+        </tr>
+        <tr>
+          <td><strong>04. 非线性反馈线性化与前馈解耦</strong></td>
+          <td><a href="../35-computed-torque-control.html">笔记 35：计算力矩控制 (CTC)</a> · <a href="../37-two-link-closed-loop-simulation.html">笔记 37：两连杆仿真</a></td>
+          <td><a href="../ros2/18-dynamics-trajectory-and-compliance.html">ROS2-18：重力/摩擦前馈补偿</a></td>
+        </tr>
+        <tr>
+          <td><strong>05. 阻抗 / 导纳二阶质量-弹簧-阻尼稳定性</strong></td>
+          <td><a href="../36-force-impedance-admittance-control.html">笔记 36：力控与阻抗导纳</a></td>
+          <td><a href="../force-control-and-compliant-assembly/nistir-7901.html">NISTIR 7901 力控制算法专题</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>二、现在可以先看哪些已有衔接内容？</h2>
+  <div class="grid">
+    <section class="card bridge">
+      <span class="pill green">已可交互学习</span>
+      <h3 style="margin:8px 0 6px">单关节 PID、计算力矩与伺服三环</h3>
+      <p class="small">在系统展开拉普拉斯/频域课程前，可以先在已有交互仿真中建立物理直觉：</p>
+      <ul class="small">
+        <li><a href="../34-pid-position-control.html">笔记 34：PD/PID 位置闭环（实时调 Kp/Ki/Kd）</a></li>
+        <li><a href="../35-computed-torque-control.html">笔记 35：计算力矩控制 CTC（模型失配对比）</a></li>
+        <li><a href="../39-servo-cascade-and-limits.html">笔记 39：电流/速度/位置三环级联仿真</a></li>
+      </ul>
+    </section>
+
+    <section class="card plan">
+      <span class="pill amber">规划中的实验风格</span>
+      <h3 style="margin:8px 0 6px">未来同样采用「30 分钟 Lab + 题库」制</h3>
+      <p class="small">等进入控制理论板块时，会延续 ROS 2 实验室的原子卡片模式：每一讲配一个“调爆参数看振荡/发散”的网页交互实验 + 精选题库，绝不堆砌脱离物理意义的纯公式推演。</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ROS 2 实验室 · 30 分钟独立动手实验手册</title>
+  <style>
+    :root{
+      --bg:#070b15;--card:#10192b;--card2:#0b1222;--line:#26354d;
+      --fg:#eef5ff;--muted:#9aaac0;--blue:#38bdf8;--green:#34d399;
+      --amber:#fbbf24;--pink:#f472b6;--purple:#a78bfa;--red:#fb7185
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+    main{max-width:1080px;margin:auto;padding:28px 20px 72px}
+    a{color:var(--blue);text-decoration:none}
+    a:hover{text-decoration:underline}
+    h1,h2,h3{line-height:1.3}
+    h1{margin:.3rem 0 .5rem;font-size:clamp(1.65rem,4vw,2.25rem)}
+    h2{margin-top:2.4rem;border-bottom:1px solid var(--line);padding-bottom:.45rem}
+    .crumb,.small{color:var(--muted);font-size:.9rem}
+    .hero{
+      background:linear-gradient(135deg,rgba(56,189,248,.16),rgba(52,211,153,.11));
+      border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:16px 0 24px
+    }
+    .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    .btn{
+      display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:7px;
+      font-weight:700;font-size:.9rem;color:#fff;background:#0284c7;border:0
+    }
+    .btn:hover{filter:brightness(1.08);text-decoration:none}
+    .btn.purple{background:#9333ea}
+    .btn.slate{background:#334155}
+    .rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+    .rules div{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:11px 12px;font-size:.86rem;color:var(--muted)}
+    .rules b{display:block;color:var(--fg);margin-bottom:3px;font-size:.92rem}
+    .lab-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+    .lab-card{
+      display:block;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--blue);
+      border-radius:12px;padding:18px 20px;transition:transform .15s,border-color .15s
+    }
+    .lab-card:hover{transform:translateX(3px);border-color:var(--blue);text-decoration:none}
+    .lab-card.ready{border-left-color:var(--green)}
+    .lab-card.planned{border-left-color:var(--muted);opacity:.78;cursor:default}
+    .lab-card.planned:hover{transform:none;border-color:var(--line)}
+    .lab-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+    .lab-title{font-size:1.1rem;font-weight:800;color:var(--fg);margin:2px 0 6px}
+    .lab-desc{margin:0 0 10px;color:var(--muted);font-size:.92rem}
+    .lab-meta{display:flex;flex-wrap:wrap;gap:8px;font-size:.82rem;color:#cbd5e1}
+    .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:700}
+    .pill.green{background:rgba(52,211,153,.18);color:var(--green)}
+    .pill.blue{background:rgba(56,189,248,.18);color:var(--blue)}
+    .pill.amber{background:rgba(251,191,36,.18);color:var(--amber)}
+    .pill.gray{background:#233046;color:var(--muted)}
+    .chip{background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+    @media(max-width:780px){.rules{grid-template-columns:1fr 1fr}}
+    @media(max-width:520px){main{padding:20px 14px}.rules{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<main>
+  <p class="crumb">
+    <a href="00-progress.html">ROS 2 实战看板</a> ·
+    <a href="../quiz-center.html#practice">ROS 2 自由刷题</a> ·
+    <a href="../00-progress.html">机器人学总看板</a>
+  </p>
+
+  <section class="hero">
+    <span class="pill green">🧪 Lab-Driven · 专治零碎时间与“学完就忘”</span>
+    <h1>ROS 2 实验室：30 分钟独立动手实验册</h1>
+    <p class="small" style="margin:6px 0 0;color:#cbd5e1;">
+      把厚重的教程拆成一张张<strong>每次 20–40 分钟就能收工的独立实验卡</strong>。每张实验卡只盯住一个工程问题，用<strong>网页交互仿真 + WSL2 正常组/破坏组对照</strong>拿到肉眼与数值双重铁证。
+    </p>
+    <div class="rules">
+      <div><b>① 单一问题</b>一次只验证 1 个核心机理，不铺大摊子</div>
+      <div><b>② A/B 破坏对照</b>故意改坏一行看崩在哪，记忆深 10 倍</div>
+      <div><b>③ 双重铁证</b>RViz 画面 + 终端数值输出一起说话</div>
+      <div><b>④ 随时收工</b>每张卡独立闭环，隔几天回来也能无缝续上</div>
+    </div>
+    <div class="hero-actions">
+      <a href="lab-02-urdf-origin-ab.html" class="btn">▶ 立即做 Lab 02（URDF 双 origin 破坏实验）</a>
+      <a href="lab-03-cartesian-vs-joint-line.html" class="btn" style="background:#059669;">▶ 立即做 Lab 03（直线 vs 弧线与抢话题实验）</a>
+      <a href="../quiz-center.html#exams" class="btn purple">🏆 去考 ROS 2 题库 (20 题)</a>
+      <a href="00-progress.html" class="btn slate">← 返回 ROS 2 课程路线</a>
+    </div>
+  </section>
+
+  <h2>一、已上线可做实验（3R 数字孪生与轨迹闭环）</h2>
+  <div class="lab-grid">
+    <a class="lab-card ready" href="02a-chapter2-tf2-lab.html">
+      <div class="lab-top">
+        <span class="pill green">✅ 已上线 · 约 25 分钟</span>
+        <span class="pill blue">对应 ROS2-02 / Craig 第 2 章</span>
+      </div>
+      <div class="lab-title">Lab 01：固定坐标系点、方向矢量与两段 TF2 数值核对</div>
+      <p class="lab-desc">亲手验证点的变换“旋转 + 平移”、方向矢量“只旋转不平移”、逆变换以及两段 TF 链，对照手算与 ROS 2 <code>tf2</code> 脚本输出。</p>
+      <div class="lab-meta">
+        <span class="chip">证据：frame_lab.py 数值自检通过</span>
+        <span class="chip">零风险：独立脚本不改现有包</span>
+      </div>
+    </a>
+
+    <a class="lab-card ready" href="lab-02-urdf-origin-ab.html">
+      <div class="lab-top">
+        <span class="pill green">✅ 已上线 · 约 20 分钟</span>
+        <span class="pill blue">对应 ROS2-02 / 题库第 2 题</span>
+      </div>
+      <div class="lab-title">Lab 02：URDF 两个 &lt;origin&gt; 破坏对照实验（画皮偏移 vs 骨架偏移）</div>
+      <p class="lab-desc">先在网页里拖动两个滑块看清本质区别，再拷贝 <code>/tmp/exp_arm.urdf</code> 分别修改你真实 URDF 的第 57 行与第 66 行，在 RViz 打开 TF 并用 <code>tf2_echo base_link tool0</code> 亲眼抓出真值变化。</p>
+      <div class="lab-meta">
+        <span class="chip">含网页交互实验台</span>
+        <span class="chip">证据：1.150 m 不变 vs 真实涨到 1.450 m</span>
+        <span class="chip">零风险：/tmp 副本操作</span>
+      </div>
+    </a>
+
+    <a class="lab-card ready" href="lab-03-cartesian-vs-joint-line.html">
+      <div class="lab-top">
+        <span class="pill green">✅ 已上线 · 约 35 分钟</span>
+        <span class="pill amber">衔接 ROS2-06 &amp; 07</span>
+      </div>
+      <div class="lab-title">Lab 03：关节插补弯弧 vs 笛卡尔直线 &amp; /joint_states 抢话题抽搐实验</div>
+      <p class="lab-desc">网页同屏对比“关节空间插值”与“笛卡尔直线 + 逐点 IK”的真实毫米级偏离；再在 WSL2 里做两段实操：① RViz 蓝带绿芯直线 + 坏顶点预扫描拦截；② 故意开滑块复现多发布者抢话题抖动并用 CLI 抓出凶手。</p>
+      <div class="lab-meta">
+        <span class="chip">含网页实时偏离仿真</span>
+        <span class="chip">证据：FK 绿芯贴合蓝带 + Publisher count: 1</span>
+      </div>
+    </a>
+  </div>
+
+  <h2>二、后续待展开实验路线（按学习推进逐步解锁）</h2>
+  <p class="small">以下实验卡片先留出清晰边界，等你走完 06–07 闭环后按需逐张补齐可运行代码与网页实验台，不提前把概念大纲包装成已完成实验。</p>
+  <div class="lab-grid">
+    <div class="lab-card planned">
+      <div class="lab-top">
+        <span class="pill gray">⏳ 待展开 · 约 30 分钟</span>
+        <span class="pill blue">对应 ROS2-05</span>
+      </div>
+      <div class="lab-title">Lab 04：双解区关闭连续选支 → 亲眼观测机械臂突然翻肘</div>
+      <p class="lab-desc">对比 <code>select_nearest_valid_solution</code> 开启与固定取 <code>candidates[0]</code> 跨过双解区时的关节跳变与 RViz 姿态突变。</p>
+    </div>
+
+    <div class="lab-card planned">
+      <div class="lab-top">
+        <span class="pill gray">⏳ 待展开 · 约 35 分钟</span>
+        <span class="pill blue">对应 ROS2-08 &amp; 09</span>
+      </div>
+      <div class="lab-title">Lab 05：3R 位置 Jacobian 数值差分验真 &amp; 奇异位形普通逆“飞车” vs DLS 阻尼</div>
+      <p class="lab-desc">把机械臂伸向接近完全伸直奇异点（<code>q3 → 0</code>），同图记录普通逆关节爆速与阻尼最小二乘（DLS）的平稳降速代价。</p>
+    </div>
+
+    <div class="lab-card planned">
+      <div class="lab-top">
+        <span class="pill gray">⏳ 待展开 · 约 35 分钟</span>
+        <span class="pill blue">对应 ROS2-10</span>
+      </div>
+      <div class="lab-title">Lab 06：TF2 工位相机坐标 <code>camera → base_link</code> 实时转换与超时拒绝</div>
+      <p class="lab-desc">用 <code>static_transform_publisher</code> 搭建虚拟相机帧，验证 <code>do_transform_point</code> 转换与停发帧后的超时安全拒绝。</p>
+    </div>
+  </div>
+</main>
+</body>
+</html>

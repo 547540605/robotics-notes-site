@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ROS 2 Lab 02：URDF 双 &lt;origin&gt; 破坏对照实验（画皮 vs 骨架）</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <style>
+    :root{
+      --bg:#070b15;--card:#10192b;--card2:#080e1b;--line:#293954;
+      --fg:#eef5ff;--muted:#9baec8;--blue:#38bdf8;--green:#34d399;
+      --amber:#fbbf24;--pink:#f472b6;--red:#fb7185;--violet:#a78bfa
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.72 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+    main{max-width:1080px;margin:auto;padding:28px 20px 72px}
+    a{color:var(--blue);text-decoration:none}
+    a:hover{text-decoration:underline}
+    h1,h2,h3{line-height:1.28}
+    h1{margin:.25rem 0 .6rem;font-size:clamp(1.6rem,4vw,2.2rem)}
+    h2{margin-top:2.4rem;border-bottom:1px solid var(--line);padding-bottom:.45rem}
+    h3{margin:0 0 .55rem}
+    .crumb,.small{color:var(--muted);font-size:.9rem}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:17px 18px;margin:15px 0;min-width:0}
+    .guide{border-left:5px solid var(--blue);background:linear-gradient(110deg,#0c2943,#10192b)}
+    .warn{border-left:5px solid var(--amber);background:rgba(251,191,36,.06)}
+    .good{border-left:5px solid var(--green);background:rgba(52,211,153,.06)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .lab-wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}
+    .ctrl{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+    .row{display:grid;grid-template-columns:1fr 76px;gap:6px;align-items:center;margin:7px 0;font-size:.9rem}
+    .row input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--blue)}
+    .row output{text-align:right;font:700 .88rem ui-monospace,Consolas,monospace;color:#dceaff;background:#050914;padding:2px 6px;border-radius:5px}
+    .presets{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+    .pbtn{
+      border:1px solid var(--line);background:#122038;color:var(--fg);border-radius:7px;
+      padding:6px 10px;font:600 .82rem inherit;cursor:pointer
+    }
+    .pbtn:hover{border-color:var(--blue);background:#173052}
+    .stage{background:#050914;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .stage canvas{display:block;width:100%;height:auto}
+    .readout{
+      padding:11px 14px;border-top:1px solid var(--line);background:var(--card2);
+      font:13.5px/1.6 ui-monospace,Consolas,monospace;color:#d8e8ff
+    }
+    .code{overflow:auto;background:#050914;border:1px solid var(--line);border-radius:9px;padding:14px;color:#d8e8ff;font:13px/1.58 ui-monospace,Consolas,monospace;white-space:pre}
+    .table-wrap{overflow-x:auto}
+    .table{width:100%;border-collapse:collapse}
+    .table th,.table td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+    .table th{color:var(--blue);white-space:nowrap}
+    details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;background:var(--card2)}
+    summary{cursor:pointer;font-weight:700}
+    details .ans{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:#cbd5e1;font-size:.94rem}
+    .katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%}
+    @media(max-width:820px){.lab-wrap,.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<main>
+  <p class="crumb">
+    <a href="labs-index.html">🧪 ROS 2 实验室</a> ·
+    <a href="02-urdf-and-arm-modeling.html">前置课程：ROS2-02（URDF 建模）</a> ·
+    <a href="lab-03-cartesian-vs-joint-line.html">下一个实验：Lab 03（直线 vs 弧线与抢话题） →</a>
+  </p>
+
+  <h1>Lab 02：URDF 两个 <code>&lt;origin&gt;</code> 破坏对照实验（画皮 vs 骨架）</h1>
+  <p class="small">预计耗时：20 分钟 · 目标：用“网页互动 + WSL2 副本改一行”亲眼分清 <code>&lt;visual&gt;&lt;origin&gt;</code> 和 <code>&lt;joint&gt;&lt;origin&gt;</code>，永远不再把外观偏移当成连杆长度。</p>
+
+  <section class="card guide">
+    <h2 style="margin-top:0;border:0;padding:0">本实验只回答一个核心问题</h2>
+    <p style="margin-bottom:0">
+      在你的 <code>my_arm.urdf</code> 里，橙色大臂 <code>link2</code>（长 \(0.50\text{ m}\)）附近出现了两个长得一模一样的 <code>&lt;origin xyz="..."/&gt;</code>：
+      一个写在 <code>&lt;link name="link2"&gt;&lt;visual&gt;</code> 里（第 57 行），另一个写在 <code>&lt;joint name="joint3"&gt;</code> 里（第 66 行）。
+      <strong>分别故意改坏它们，到底哪一个会改变正运动学和 <code>tf2_echo base_link tool0</code> 的真值？</strong>
+    </p>
+  </section>
+
+  <h2>1. 先在网页里拖滑块：30 秒看清“画皮”和“骨架”分离</h2>
+  <p class="small">下图严格按你 WSL2 的 <code>my_arm.urdf</code>（\(d = 0.25\text{ m}, L_1 = 0.50\text{ m}, L_2 = 0.40\text{ m}\)）在肩部侧视图实时计算。点下面三个预设按钮，再拖动 <code>joint2</code> 滑块感受区别！</p>
+
+  <section class="lab-wrap">
+    <div>
+      <div class="ctrl">
+        <h3 style="color:var(--blue)">① 一键切换实验组</h3>
+        <div class="presets">
+          <button class="pbtn" type="button" id="pre-normal">✅ 正常基准</button>
+          <button class="pbtn" type="button" id="pre-vis-center">🧪 实验 A1：画皮归零</button>
+          <button class="pbtn" type="button" id="pre-vis-side">🧪 实验 A2：画皮飘偏</button>
+          <button class="pbtn" type="button" id="pre-joint-tall">🔥 实验 B：骨架拉长</button>
+        </div>
+      </div>
+
+      <div class="ctrl">
+        <h3 style="color:var(--amber)">② 动 &lt;visual&gt;&lt;origin&gt;（第 57 行画皮）</h3>
+        <div class="row"><label for="vx">visual.x (m)</label><output id="vxo"></output><input id="vx" type="range" min="-0.30" max="0.30" step="0.05" value="0.00"></div>
+        <div class="row"><label for="vz">visual.z (m)</label><output id="vzo"></output><input id="vz" type="range" min="0.00" max="0.50" step="0.05" value="0.25"></div>
+      </div>
+
+      <div class="ctrl">
+        <h3 style="color:var(--green)">③ 动 &lt;joint name="joint3"&gt;（第 66 行骨架）</h3>
+        <div class="row"><label for="jz">joint3.z (m)</label><output id="jzo"></output><input id="jz" type="range" min="0.25" max="0.85" step="0.05" value="0.50"></div>
+      </div>
+
+      <div class="ctrl">
+        <h3 style="color:var(--pink)">④ 拨动关节角（模拟滑块 GUI）</h3>
+        <div class="row"><label for="q2">joint2 (deg)</label><output id="q2o"></output><input id="q2" type="range" min="-85" max="85" step="1" value="0"></div>
+        <div class="row"><label for="q3">joint3 (deg)</label><output id="q3o"></output><input id="q3" type="range" min="-110" max="110" step="1" value="0"></div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <canvas id="urdf-canvas" width="700" height="520" aria-label="URDF 双 origin 侧视交互对照台"></canvas>
+      <div class="readout" id="tf-readout">加载中…</div>
+    </div>
+  </section>
+
+  <h2>2. 动手在 WSL2 里做 5 分钟真实对照（零风险，用 /tmp 副本）</h2>
+  <p>现在打开 WSL2 终端，把你真实的 <code>my_arm.urdf</code> 拷一份到 <code>/tmp/exp_arm.urdf</code>（绝不修改你的工作区原文件！）：</p>
+
+  <div class="grid">
+    <section class="card">
+      <h3>终端 1：准备副本并拉起纯净 RViz + 滑块</h3>
+      <pre class="code">conda deactivate
+cp ~/ros2_ws/src/my_arm_description/urdf/my_arm.urdf /tmp/exp_arm.urdf
+
+source /opt/ros/jazzy/setup.bash
+ros2 run robot_state_publisher robot_state_publisher \
+  --ros-args -p robot_description:="$(cat /tmp/exp_arm.urdf)" &amp;
+ros2 run joint_state_publisher_gui joint_state_publisher_gui &amp;
+rviz2</pre>
+      <p class="small">在 RViz 左侧 confirm：<code>Fixed Frame = base_link</code>，Add → <code>RobotModel</code>（Topic 选 <code>/robot_description</code>），<strong>务必再 Add → <code>TF</code></strong> 让每个关节的真实三色坐标轴显示出来！</p>
+    </section>
+
+    <section class="card">
+      <h3>终端 2：死死盯住正运动学真值 <code>tf2_echo</code></h3>
+      <pre class="code">conda deactivate
+source /opt/ros/jazzy/setup.bash
+ros2 run tf2_ros tf2_echo base_link tool0</pre>
+      <p class="small">基准零位下，终端应持续打印：<br><code>Translation: [0.000, 0.000, 1.150]</code><br>（即 \(d + L_1 + L_2 = 0.25 + 0.50 + 0.40 = 1.15\text{ m}\)）。</p>
+    </section>
+  </div>
+
+  <h3>按顺序改这两行并重启终端 1，填对照记录表</h3>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>实验组</th><th>修改 <code>/tmp/exp_arm.urdf</code> 哪一行</th><th>RViz 里你看到的现象</th><th><code>tf2_echo base_link tool0</code> 零位真值</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>实验 A（改画皮）</strong></td>
+          <td>第 57 行 <code>link2</code> 的 <code>&lt;visual&gt;&lt;origin&gt;</code>：<br>从 <code>0 0 0.25</code> 改成 <code>0 0 0</code>（或 <code>0.25 0 0.25</code>）</td>
+          <td>橙色大臂像跷跷板绕中心转或悬空飘偏，和绿臂脱节；但 <code>link3</code> 的 TF 坐标轴纹丝不动</td>
+          <td><strong>仍为 <code>[0.000, 0.000, 1.150]</code></strong>（一毫米都没变！）</td>
+        </tr>
+        <tr>
+          <td><strong>实验 B（改骨架）</strong></td>
+          <td>先把第 57 行还原回 <code>0 0 0.25</code>；再改第 66 行 <code>joint3</code> 的 <code>&lt;origin&gt;</code>：<br>从 <code>0 0 0.5</code> 改成 <code>0 0 0.8</code></td>
+          <td>橙色大臂长度仍是 0.5 m，但 <code>link3</code> 坐标系和整根绿臂往天上飘了 0.3 m，转 <code>joint3</code> 时绕空中 0.8 m 处旋转</td>
+          <td><strong>真实变为 <code>[0.000, 0.000, 1.450]</code></strong>（真实涨了 \(+0.300\text{ m}\)！）</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <section class="card warn">
+    <strong>实验结束顺手清理后台进程：</strong>在终端敲一句 <code>pkill -f state_publisher</code> 并删掉临时文件 <code>rm -f /tmp/exp_arm.urdf</code>，你的工作区干干净净毫发无损。
+  </section>
+
+  <h2>3. 4 题快速自检（做完即刻封箱 Lab 02）</h2>
+  <details>
+    <summary>1. 为什么在实验 A 里把橙色圆柱往侧边挪了 25 cm，<code>tf2_echo</code> 却依然输出 <code>[0.000, 0.000, 1.150]</code>？</summary>
+    <div class="ans">因为 <code>robot_state_publisher</code> 计算 <code>/tf</code> 运动学树时只读取 <code>&lt;joint&gt;</code> 的 <code>&lt;origin&gt;</code> 和 <code>&lt;axis&gt;</code>，完全忽略 <code>&lt;visual&gt;</code>。<code>&lt;visual&gt;&lt;origin&gt;</code> 只是告诉 RViz 在当前连杆坐标系里把模型外观画在哪里。</div>
+  </details>
+  <details>
+    <summary>2. 如果真实机械臂大臂换成了 0.60 m，你只把 URDF 里 <code>&lt;cylinder length="0.6"/&gt;</code> 和 <code>&lt;visual&gt;&lt;origin z="0.3"/&gt;</code> 改了，却忘了改 <code>joint3</code> 的 <code>&lt;origin z="0.5"/&gt;</code>，会发生什么？</summary>
+    <div class="ans">RViz 画面里橙臂看起来变长了 0.1 m，甚至穿模插进绿臂里，但真实的 <code>/tf</code> 和 <code>tool0</code> 位置仍停留在 <code>L1=0.50 m</code>，导致规划器算出的所有末端位置都错 10 cm。</div>
+  </details>
+  <details>
+    <summary>3. 为什么本实验坚持要求你在 RViz 同时打开 <code>TF</code> 显示项，而不是只看 <code>RobotModel</code>？</summary>
+    <div class="ans"><code>RobotModel</code> 只画 <code>&lt;visual&gt;</code> 画皮，容易骗过眼睛；<code>TF</code> 三色坐标轴直接展示 <code>&lt;joint&gt;&lt;origin&gt;</code> 定义的真实骨架原点与转轴，两者叠在一起一眼就能看出画皮和骨架有没有脱节。</div>
+  </details>
+  <details>
+    <summary>4. 做完实验 B（<code>joint3</code> 改为 <code>0.8 m</code>）后，如果你直接运行 <code>my_arm_motion/kinematics_3r.py</code> 里的 <code>solve_position_ik</code>，为什么会算错？</summary>
+    <div class="ans">因为 <code>kinematics_3r.py</code> 里硬编码的 <code>L1 = 0.50</code> 必须严格等于 URDF 中 <code>joint3</code> 的 <code>&lt;origin z&gt;</code> 骨架距离。改了骨架就必须同步更新算法参数，否则 FK/IK 与真实 TF 不再一致。</div>
+  </details>
+
+  <section class="card good">
+    <h3 style="margin-top:0">✅ Lab 02 完工铁律</h3>
+    <p style="margin-bottom:0"><strong><code>&lt;joint&gt;&lt;origin&gt;</code> 定骨架（真运动学与 <code>/tf</code>），<code>&lt;visual&gt;&lt;origin&gt;</code> 摆画皮（纯外观对齐）。</strong><br>
+    下一步可回到 <a href="labs-index.html">🧪 ROS 2 实验室</a>，或直接推进 <a href="lab-03-cartesian-vs-joint-line.html">Lab 03（关节弯弧 vs 笛卡尔直线 &amp; 抢话题实验） →</a>。</p>
+  </section>
+</main>
+<script>
+(() => {
+  const cv = document.getElementById('urdf-canvas');
+  const ctx = cv.getContext('2d');
+  const vxEl = document.getElementById('vx'), vzEl = document.getElementById('vz');
+  const jzEl = document.getElementById('jz');
+  const q2El = document.getElementById('q2'), q3El = document.getElementById('q3');
+  const vxo = document.getElementById('vxo'), vzo = document.getElementById('vzo');
+  const jzo = document.getElementById('jzo'), q2o = document.getElementById('q2o'), q3o = document.getElementById('q3o');
+  const readout = document.getElementById('tf-readout');
+
+  const D = 0.25, L2 = 0.40, VIS_LEN = 0.50;
+
+  function toScreen(x, z) {
+    const scale = 275;
+    return [350 + x * scale, 470 - z * scale];
+  }
+
+  function drawAxes(x, z, theta, label) {
+    const [sx, sy] = toScreen(x, z);
+    const len = 34;
+    // +Z local axis (along sin(theta), cos(theta)) -> blue
+    const zx = sx + Math.sin(theta) * len;
+    const zy = sy - Math.cos(theta) * len;
+    // +X local axis (along cos(theta), -sin(theta)) -> red
+    const xx = sx + Math.cos(theta) * len;
+    const xy = sy + Math.sin(theta) * len;
+
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#ef4444';
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(xx, xy); ctx.stroke();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(zx, zy); ctx.stroke();
+
+    ctx.fillStyle = '#eef5ff';
+    ctx.beginPath(); ctx.arc(sx, sy, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = 'bold 12px ui-monospace, Consolas, monospace';
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillText(label, sx + 9, sy + 4);
+  }
+
+  function drawBar(cx, cz, theta, len, widthPx, color, dashed) {
+    const [sx, sy] = toScreen(cx, cz);
+    const scale = 275;
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(theta);
+    if (dashed) ctx.setLineDash([6, 5]);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = '#eef5ff';
+    ctx.lineWidth = 1.5;
+    const h = len * scale;
+    ctx.fillRect(-widthPx / 2, -h / 2, widthPx, h);
+    ctx.strokeRect(-widthPx / 2, -h / 2, widthPx, h);
+    ctx.restore();
+  }
+
+  function render() {
+    const vx = Number(vxEl.value), vz = Number(vzEl.value);
+    const jz = Number(jzEl.value);
+    const q2 = Number(q2El.value) * Math.PI / 180;
+    const q3 = Number(q3El.value) * Math.PI / 180;
+
+    vxo.textContent = vx.toFixed(2);
+    vzo.textContent = vz.toFixed(2);
+    jzo.textContent = jz.toFixed(2);
+    q2o.textContent = `${q2El.value}°`;
+    q3o.textContent = `${q3El.value}°`;
+
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    // Grid
+    ctx.strokeStyle = '#142038';
+    ctx.lineWidth = 1;
+    for (let gx = -1.0; gx <= 1.01; gx += 0.25) {
+      const [sx] = toScreen(gx, 0);
+      ctx.beginPath(); ctx.moveTo(sx, 20); ctx.lineTo(sx, 480); ctx.stroke();
+    }
+    for (let gz = 0; gz <= 1.61; gz += 0.25) {
+      const [, sy] = toScreen(0, gz);
+      ctx.beginPath(); ctx.moveTo(30, sy); ctx.lineTo(670, sy); ctx.stroke();
+      ctx.fillStyle = '#64748b'; ctx.font = '11px ui-monospace, monospace';
+      ctx.fillText(`z=${gz.toFixed(2)}m`, 34, sy - 4);
+    }
+
+    // Ground
+    const [, gy] = toScreen(0, 0);
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(30, gy); ctx.lineTo(670, gy); ctx.stroke();
+
+    // Base & link1 (fixed vertical in side view)
+    drawBar(0, 0.025, 0, 0.05, 80, '#475569', false);
+    drawBar(0, 0.15, 0, 0.20, 32, '#2563eb', false);
+
+    // Shoulder frame link2 origin at (0, D)
+    const shX = 0, shZ = D;
+    // Orange visual bar center in base_link: rotated local (vx, vz) by q2
+    const visCx = shX + vx * Math.cos(q2) + vz * Math.sin(q2);
+    const visCz = shZ - vx * Math.sin(q2) + vz * Math.cos(q2);
+
+    // Elbow frame link3 origin (TRUE KINEMATICS controlled ONLY by jz!)
+    const elX = shX + jz * Math.sin(q2);
+    const elZ = shZ + jz * Math.cos(q2);
+
+    // Draw true kinematic skeleton dashed line from shoulder to elbow
+    const [sShX, sShY] = toScreen(shX, shZ);
+    const [sElX, sElY] = toScreen(elX, elZ);
+    ctx.save();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([7, 5]);
+    ctx.beginPath(); ctx.moveTo(sShX, sShY); ctx.lineTo(sElX, sElY); ctx.stroke();
+    ctx.restore();
+
+    // Draw orange visual link2
+    drawBar(visCx, visCz, q2, VIS_LEN, 22, 'rgba(249,115,22,0.78)', false);
+
+    // Draw green link3 (normal aligned to link3 frame)
+    const q23 = q2 + q3;
+    const l3Cx = elX + (L2 / 2) * Math.sin(q23);
+    const l3Cz = elZ + (L2 / 2) * Math.cos(q23);
+    drawBar(l3Cx, l3Cz, q23, L2, 18, 'rgba(34,197,94,0.82)', false);
+
+    // Tool0 true position
+    const tX = elX + L2 * Math.sin(q23);
+    const tZ = elZ + L2 * Math.cos(q23);
+    const [sTX, sTY] = toScreen(tX, tZ);
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.arc(sTX, sTY, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // Draw TF frames
+    drawAxes(0, 0, 0, 'base_link');
+    drawAxes(shX, shZ, q2, 'link2 (joint2)');
+    drawAxes(elX, elZ, q23, 'link3 (joint3)');
+    drawAxes(tX, tZ, q23, 'tool0');
+
+    // Legend
+    ctx.fillStyle = '#9baec8'; ctx.font = '12px system-ui, sans-serif';
+    ctx.fillText('蓝色虚线 = <joint3><origin> 真实骨架  |  橙色方块 = <visual><origin> 外观画皮  |  红/蓝箭头 = TF 坐标系', 34, 24);
+
+    const visualShifted = Math.abs(vx) > 1e-6 || Math.abs(vz - 0.25) > 1e-6;
+    const jointShifted = Math.abs(jz - 0.50) > 1e-6;
+    let verdict = '✅ 正常基准：画皮与真实骨架严丝合缝。';
+    if (visualShifted && !jointShifted) {
+      verdict = '🧪 实验 A 生效：橙色画皮已经错位/脱节，但请看下方 tool0 真值——正运动学和 TF 一毫米都没变！';
+    } else if (jointShifted && !visualShifted) {
+      verdict = `🔥 实验 B 生效：骨架 joint3.z 改为 ${jz.toFixed(2)} m，link3 与 tool0 坐标真值已真实变化 ${(jz - 0.50 >= 0 ? '+' : '')}${(jz - 0.50).toFixed(2)} m！`;
+    } else if (visualShifted && jointShifted) {
+      verdict = '⚡ 画皮与骨架同时偏移：观察蓝虚线（真骨架）与橙方块（画皮）的独立变化。';
+    }
+
+    readout.innerHTML =
+      `tf2_echo base_link tool0 → Translation: [${tX.toFixed(3)}, 0.000, ${tZ.toFixed(3)}] m` +
+      `<br>link2 &lt;visual&gt;&lt;origin&gt; = (${vx.toFixed(2)}, 0.00, ${vz.toFixed(2)}) m  |  joint3 &lt;origin&gt;.z = ${jz.toFixed(2)} m` +
+      `<br><span style="color:#fbbf24;">${verdict}</span>`;
+  }
+
+  document.getElementById('pre-normal').onclick = () => { vxEl.value = 0; vzEl.value = 0.25; jzEl.value = 0.50; render(); };
+  document.getElementById('pre-vis-center').onclick = () => { vxEl.value = 0; vzEl.value = 0.00; jzEl.value = 0.50; q2El.value = 25; render(); };
+  document.getElementById('pre-vis-side').onclick = () => { vxEl.value = 0.25; vzEl.value = 0.25; jzEl.value = 0.50; q2El.value = 0; render(); };
+  document.getElementById('pre-joint-tall').onclick = () => { vxEl.value = 0; vzEl.value = 0.25; jzEl.value = 0.80; q2El.value = 0; render(); };
+
+  [vxEl, vzEl, jzEl, q2El, q3El].forEach(el => el.addEventListener('input', render));
+  render();
+
+  window.addEventListener('DOMContentLoaded', () => {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          {left: '\\[', right: '\\]', display: true},
+          {left: '\\(', right: '\\)', display: false}
+        ],
+        throwOnError: false
+      });
+    }
+  });
+})();
+</script>
+</body>
+</html>
